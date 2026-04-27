@@ -1,0 +1,141 @@
+/* src/index.css */
+
+/* ----------------------------
+   Base variables & fallback
+   ---------------------------- */
+:root {
+  --bg-gradient: linear-gradient(120deg, #0f172a, #1e293b, #334155, #1e293b, #0f172a); /* default */
+  --bg-size: 300% 300%;
+  --wave-animation: wave 20s ease-in-out infinite;
+  --text-color: #E0E0E0;
+  --font-family: 'Roboto', sans-serif;
+  --overlay: radial-gradient(circle at top left, rgba(255,255,255,0.03), transparent 70%);
+  --fallback-bg-color: #121212;
+}
+
+/* ----------------------------
+   Wave keyframes (multi-step)
+   ---------------------------- */
+@keyframes wave {
+  0% {
+    background-position: 0% 50%;
+    background-size: 200% 200%;
+  }
+  25% {
+    background-position: 50% 100%;
+    background-size: 220% 220%;
+  }
+  50% {
+    background-position: 100% 50%;
+    background-size: 200% 200%;
+  }
+  75% {
+    background-position: 50% 0%;
+    background-size: 220% 220%;
+  }
+  100% {
+    background-position: 0% 50%;
+    background-size: 200% 200%;
+  }
+}
+
+/* ----------------------------
+   Global body style
+   ---------------------------- */
+body {
+  margin: 0;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+
+  font-family: var(--font-family);
+  color: var(--text-color);
+  background-color: var(--fallback-bg-color); /* fallback for very old browsers */
+
+  /* use the CSS variable that themes override */
+  background: var(--bg-gradient);
+  background-size: var(--bg-size);
+  background-attachment: fixed;
+  animation: var(--wave-animation);
+}
+
+/* ----------------------------
+   Theme selectors
+   Use either:
+     document.body.className = 'theme-grey'
+   OR
+     document.body.setAttribute('data-theme', 'grey')
+   ---------------------------- */
+
+/* Dark Blue (default-like) */
+body[data-theme="darkblue"],
+.theme-blue {
+  --bg-gradient: linear-gradient(120deg, #0f172a, #1e293b, #334155, #2563eb, #1a0f1f), var(--overlay);
+  --bg-size: 300% 300%, 200% 200%;
+  --wave-animation: wave 25s ease-in-out infinite, wave 40s linear infinite;
+}
+
+/* Blue (alias for convenience) */
+body[data-theme="blue"],
+.theme-blue { /* same as darkblue for compatibility */
+  --bg-gradient: linear-gradient(120deg, #0f172a, #1e293b, #334155, #2563eb, #1a0f1f), var(--overlay);
+  --bg-size: 300% 300%, 200% 200%;
+  --wave-animation: wave 25s ease-in-out infinite, wave 40s linear infinite;
+}
+
+/* Green Tech */
+body[data-theme="green"],
+.theme-green {
+  --bg-gradient: linear-gradient(120deg, #0d1b1e, #1b3a4b, #2c5364, #1b3a4b), radial-gradient(circle at bottom right, rgba(255,255,255,0.03), transparent 70%);
+  --bg-size: 350% 350%, 200% 200%;
+  --wave-animation: wave 22s ease-in-out infinite, wave 38s linear infinite;
+}
+
+/* Purple (subtle galaxy) */
+body[data-theme="purple"],
+.theme-purple {
+  --bg-gradient: linear-gradient(120deg, #1a0f1f, #2a1b3d, #3f2b5a, #2a1b3d), radial-gradient(circle at center, rgba(255,255,255,0.03), transparent 70%);
+  --bg-size: 320% 320%, 220% 220%;
+  --wave-animation: wave 28s ease-in-out infinite, wave 45s linear infinite;
+}
+
+/* Red / industrial */
+body[data-theme="red"],
+.theme-red {
+  --bg-gradient: linear-gradient(120deg, #1a0f0f, #2a1b1b, #3a2626, #2a1b1b), radial-gradient(circle at center, rgba(255,255,255,0.02), transparent 70%);
+  --bg-size: 300% 300%, 200% 200%;
+  --wave-animation: wave 30s ease-in-out infinite, wave 50s linear infinite;
+}
+
+/* Grey Theme (subtle breathing waves) */
+body[data-theme="grey"],
+.theme-grey {
+  --bg-gradient: linear-gradient(120deg, #0f0f0f, #1a1a1a, #222222, #1a1a1a, #0f0f0f), radial-gradient(circle at center, rgba(255,255,255,0.02), transparent 70%);
+  --bg-size: 500% 500%, 300% 300%;
+  --wave-animation: wave 40s ease-in-out infinite, wave 60s linear infinite;
+}
+
+/* 🌊 Ocean */
+body[data-theme="ocean"],
+.theme-ocean {
+  --bg-gradient: linear-gradient(120deg, #0f2027, #203a43, #2c5364, #38bdf8, #0ea5e9),
+                 radial-gradient(circle at bottom right, rgba(255,255,255,0.05), transparent 70%);
+  --bg-size: 350% 350%, 200% 200%;
+  --wave-animation: wave 20s ease-in-out infinite, wave 35s linear infinite;
+}
+
+/* 🌇 Sunset */
+body[data-theme="sunset"],
+.theme-sunset {
+  --bg-gradient: linear-gradient(120deg, #ff7e5f, #feb47b, #ff9a9e, #fad0c4, #fbc2eb),
+                 radial-gradient(circle at center, rgba(255,255,255,0.1), transparent 80%);
+  --bg-size: 400% 400%, 250% 250%;
+  --wave-animation: wave 30s ease-in-out infinite, wave 50s linear infinite;
+}
+
+/* Optional: a quick accessible "flat" fallback theme */
+body[data-theme="flat"],
+.theme-flat {
+  --bg-gradient: linear-gradient(180deg, #121212, #0f0f0f);
+  --bg-size: 100% 100%;
+  --wave-animation: none;
+}

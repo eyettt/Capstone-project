@@ -1,0 +1,314 @@
+add these to your memory, we will need it, "Of course. Based on the complete set of files you've provided for your Cursen Energy Platform, here is a comprehensive analysis of the system architecture, data flow, technologies, and design patterns you've implemented.
+
+### System Architecture Overview
+
+Your project is a full-stack IoT platform designed for three-phase power monitoring. It follows a classical layered architecture, starting from bare-metal firmware at the edge, moving through a gateway to a cloud-based backend, and finally presenting data on a sophisticated web frontend. The entire cloud infrastructure is containerized with Docker for portability and scalability.
+
+Here is a high-level, diagram-like representation of the data flow:
+
+```mermaid
+graph TD
+    subgraph Edge Device (PCB)
+        A[Sensors] -->|Analog V, I| B(2x STPM34 ICs);
+        B -->|SPI| C{STM32 MCU};
+        C -->|UART (JSON)| D{ESP32 Gateway};
+    end
+
+    subgraph Cloud Infrastructure
+        D -->|WiFi (MQTT)| E[Mosquitto Broker];
+        E -->|Pub/Sub| F[Node.js Consumer];
+        F -->|Time-Series Data| G[InfluxDB];
+        F -->|API Logic| H{Node.js API Server};
+        H <-->|App State| I[MongoDB];
+        G -->|Data Source| J[Grafana];
+    end
+
+    subgraph User Interface
+        K(User Browser) <-->|HTTP/S| L[React Frontend];
+        L -->|REST API Calls| H;
+        L -->|Embedded Panels| J;
+    end
+
+    style Edge Device fill:#2a2a2a,stroke:#333,stroke-width:2px
+    style Cloud Infrastructure fill:#1e1e1e,stroke:#333,stroke-width:2px
+    style User Interface fill:#121212,stroke:#333,stroke-width:2px
+```
+
+-----
+
+### Layer 1: Firmware & Data Acquisition (STM32)
+
+  * **Primary Role**: To accurately read electrical parameters from the power lines, process them into meaningful data, and prepare them for transmission.
+  * **Workflow & Key Modules**:
+    1.  **Hardware Interface (`stpm34_driver.c`)**: This low-level driver communicates directly with the two **STPM34** energy meter ICs via **SPI**. It's responsible for reading raw 32-bit values from specific registers for voltage, current, power, and energy. New registers for fundamental power, different energy types, and line period were added to expand its capabilities.
+    2.  **Data Abstraction (`system_metrics.c`)**: This module acts as a higher-level manager. It orchestrates the reading process for all three phases (Phase A/B on Chip 1, Phase C on Chip 2). It aggregates the individual phase data into system-wide totals and calculates derived metrics like harmonic power and power factor.
+    3.  **Data Transmission (`uart_protocol.c`)**: This module takes the final, processed `ThreePhaseMetrics_t` struct and serializes it into a comprehensive **JSON string**. This JSON object is then wrapped with start/end characters for robust framing before being sent over UART.
+    4.  **MCU Core (`main.c`, `stm32g4xx_hal_msp.c`)**: The `main.c` file initializes the MCU, GPIOs, SPI, and UART peripherals. The provided version is a test setup to verify UART communication by echoing messages, a critical step in your troubleshooting process. The `stm32g4xx_hal_msp.c` file contains the low-level initializations, including the crucial step of enabling the peripheral clocks (e.g., `__HAL_RCC_SPI2_CLK_ENABLE()`).
+  * **Key Technologies**: C, STM32 HAL, SPI, UART.
+  * **Design Patterns**:
+      * **Layered Driver Architecture**: You've cleanly separated the low-level hardware communication (`stpm34_driver`) from the application logic (`system_metrics`), which makes the code easier to maintain and debug.
+      * **Data Aggregation**: The `ThreePhaseMetrics_t` struct serves as a central data model for the firmware, aggregating all measurements before serialization.
+
+-----
+
+### Layer 2: Gateway & Data Transmission (ESP32)
+
+  * **Primary Role**: To act as a bridge between the isolated embedded system and the cloud. It connects to the internet, obtains accurate timestamps, and securely publishes the data.
+  * **Workflow & Key Modules**:
+      * [cite\_start]*Final (Intended) Workflow*: The ESP32 would listen on its UART port, parse the incoming JSON frames from the STM32, and then proceed with the steps below[cite: 133].
+      * [cite\_start]*Current (Mock) Workflow* (`ESP32-Normal-Firmware-with-manual-setup-each-time.txt`): Due to UART challenges, you've wisely implemented a mock data generator to continue developing the cloud side of the project[cite: 148].
+        1.  [cite\_start]**Initialization**: The firmware connects to the WiFi network (`WIFI_SSID`) [cite: 4, 85] [cite\_start]and synchronizes its clock with an NTP server for accurate timestamping[cite: 9, 65].
+        2.  [cite\_start]**MQTT Connection**: It connects to the Mosquitto broker using the defined URL and credentials[cite: 5, 86]. [cite\_start]The `mqtt_event_handler` manages the connection state[cite: 75, 76, 77].
+        3.  [cite\_start]**Data Generation & Publishing**: The `mock_data_and_publish_task` creates a `cJSON` object mimicking the real data [cite: 32-61].
+        4.  The `process_and_publish_data` function initiates the publishing process. [cite\_start]A key design choice here is the **recursive publisher** (`publish_recursive`)[cite: 10]. Instead of sending one large JSON blob, it traverses the JSON tree and publishes each metric to its own granular topic.
+  * **Key Technologies**: C, ESP-IDF, FreeRTOS, cJSON, MQTT Client, SNTP.
+  * **Design Patterns & Conventions**:
+      * [cite\_start]**MQTT Topic Structure**: The topic structure `/data/<ORGANIZATION_ID>/<MACHINE_NAME>/<group>/<metric>` is a powerful design choice[cite: 1, 21]. It enables fine-grained data routing and is essential for the multi-tenant data isolation implemented in the backend.
+      * **Gateway Pattern**: The ESP32 perfectly embodies the IoT Gateway pattern, decoupling the local sensor network (STM32) from the wide-area network (internet/MQTT).
+
+-----
+
+### Layer 3: Data Ingestion & Processing (Node.js Consumer)
+
+  * **Primary Role**: To reliably receive the high-throughput data from the MQTT broker and store it in a suitable time-series database.
+  * **Workflow & Key Modules**:
+    1.  **Service Orchestration (`docker-compose.yml`)**: Docker Compose defines and links all the necessary services: `mosquitto`, `influxdb`, `grafana`, `mongo`, `api-server`, and `frontend`.
+    2.  **Message Brokering (`mosquitto.conf`)**: Mosquitto is configured to listen on port 1883, persist data, and require authentication using a password file, which enhances security by disallowing anonymous connections.
+    3.  **Data Consumption (`index.js`)**: The Node.js application is the core of this layer.
+          * It establishes a connection to the Mosquitto broker.
+          * It subscribes to the wildcard topic `/data/#` to receive messages for all organizations and machines.
+          * Upon receiving a message, it parses the topic string to extract the `orgId`, `machineName`, `group`, and `metric`.
+          * It then constructs a data `Point` for **InfluxDB**, using `orgId` and `machineName` as **tags** for efficient querying, and the metric as a **field**.
+          * This point is written to the InfluxDB `3-phase-data` bucket.
+  * **Key Technologies**: Docker, Mosquitto MQTT, Node.js, InfluxDB, `mqtt.js`, `@influxdata/influxdb-client`.
+  * **Design Patterns**:
+      * [cite\_start]**Publish/Subscribe**: The foundation of the data ingestion pipeline, allowing for decoupling between data producers (ESP32) and consumers (Node.js)[cite: 134].
+      * **Data Tagging**: Using tags (`org_id`, `machine_name`) in InfluxDB is a best practice for time-series data, as it dramatically speeds up queries that filter or group by these tags.
+
+-----
+
+### Layer 4: Backend & API (Node.js/Express)
+
+  * **Primary Role**: To serve as the "brain" of the platform. It handles business logic, user authentication, data analysis, and exposes a secure REST API for the frontend.
+  * **Workflow & Key Modules**:
+    1.  **Server (`index.js`)**: Initializes the Express server, connects to MongoDB, and registers all API routes.
+    2.  **Database Models (`models/`)**: Mongoose schemas define the structure for application data: `User`, `Organization`, and `Machine`. This data is stored in **MongoDB** and is distinct from the time-series measurements in InfluxDB.
+    3.  **Authentication & Authorization (`routes/auth.js`, `middleware/authMiddleware.js`)**:
+          * Handles user registration, login, and password reset functionalities.
+          * Login creates a **JSON Web Token (JWT)** containing the `userId`, `role`, and `orgId`.
+          * The `protect` middleware validates this JWT on subsequent requests. The role-specific middleware (`isAdmin`, `isSuperAdmin`) implements **Role-Based Access Control (RBAC)** to secure endpoints.
+    4.  **Data Analysis (`services/liveBilanService.js`)**: This is a critical service. It contains complex **Flux queries** that run directly on InfluxDB to perform real-time analysis, calculating metrics like peak kVA, average power factor, and total energy cost based on a tiered pricing model.
+    5.  **API Routes (`routes/`)**: Exposes endpoints for the frontend to interact with the system (e.g., `GET /api/machines` to list machines for an admin's organization, `POST /api/live-bilan` to run an analysis).
+  * **Key Technologies**: Node.js, Express.js, MongoDB (with Mongoose), JWT, bcryptjs, nodemailer.
+  * **Design Patterns**:
+      * **REST API**: A standard architectural style for providing a clean interface between the backend and frontend.
+      * **Middleware Pattern**: Heavily used in Express for authentication, authorization, and logging, promoting separation of concerns.
+      * **Service Layer**: Business logic (like the bilan calculation) is abstracted into services, keeping the route handlers clean and focused on request/response handling.
+
+-----
+
+### Layer 5: Frontend & Visualization (React)
+
+  * **Primary Role**: To provide an intuitive, interactive, and role-aware user interface for visualizing data and managing the system.
+  * **Workflow & Key Modules**:
+    1.  **Application Shell (`App.tsx`, `main.tsx`)**: The root of the application. It sets up routing, the authentication provider (`AuthProvider`), and the theme provider (`CustomThemeProvider`).
+    2.  **State Management (`context/AuthContext.tsx`)**: The AuthContext is the single source of truth for user authentication state. It stores the JWT and user object in `localStorage` to persist login sessions and provides this data to the rest of the application.
+    3.  **Routing & RBAC (`App.tsx`)**: Uses `react-router-dom` to define public and protected routes. The `ProtectedLayout` and role-specific components (`AdminRoutes`, `SuperAdminRoutes`) use the `AuthContext` to ensure only authorized users can access certain pages.
+    4.  **Data Visualization (`pages/DashboardPage.tsx`)**: This page dynamically embeds **Grafana** panels using iframes. It constructs the iframe URL with parameters for the selected time range, machine, and—most importantly—the user's `orgId`. This ensures Grafana filters the data and shows only what that user is allowed to see, effectively enforcing multi-tenancy at the visualization layer.
+    5.  **UI Components (`components/`, `pages/`, `theme.ts`)**: The UI is built with **Material-UI (MUI)**. A custom dark theme is defined in `theme.ts`, and a `ThemeContext` allows for dynamic background changes that are persisted in the user's profile. Pages like `SettingsPage` and `SuperAdminPage` provide the necessary forms and lists for administrative tasks.
+  * **Key Technologies**: React, TypeScript, Vite, Material-UI, `react-router-dom`, Axios, Grafana (embedded), `react-hot-toast`.
+  * **Design Patterns**:
+      * **Context API**: Used for global state management (authentication, theme).
+      * **Protected Routes**: A standard pattern for securing frontend application areas.
+      * **Component-Based Architecture**: The UI is broken down into reusable components (`Sidebar`, `TimeRangeSelector`, etc.).
+
+-----
+
+### Critical Challenges & Solutions
+
+Based on your files and notes, you've addressed several complex challenges:
+
+1.  **Energy Register Overflow**: The 32-bit energy registers in the STPM34 would overflow after a certain amount of accumulation. You solved this in the STM32 firmware by calculating the *delta* between reads and adding it to a 64-bit accumulator (`total_active_energy_accumulated_raw`), ensuring no data is ever lost.
+2.  **Multi-Tenancy & Data Isolation**: A critical requirement for any commercial platform. You solved this end-to-end:
+      * [cite\_start]**Ingestion**: The `orgId` is embedded in the MQTT topic by the ESP32[cite: 21].
+      * **Storage**: The `orgId` is stored as an indexed **tag** in InfluxDB and as an `organization` reference in MongoDB.
+      * **API**: The backend middleware extracts the user's `orgId` from the JWT and all database queries are filtered by this ID.
+      * **Visualization**: The `orgId` is passed as a template variable to Grafana dashboards, ensuring users only see data from their own organization.
+3.  **Role-Based Access Control (RBAC)**: You implemented a robust RBAC system with four distinct roles (`SuperAdmin`, `Admin`, `Operator`, `Viewer`). This is enforced in both the backend API (using middleware) and the frontend (using protected routes), preventing unauthorized access to features and data.
+4.  **Firmware Development Hurdles**: You encountered significant real-world challenges:
+      * [cite\_start]**UART Communication**: You've correctly identified a persistent and difficult issue with the STM32-ESP32 communication[cite: 141]. [cite\_start]Your strategy of creating a **mock ESP32 firmware** to simulate the data is an excellent engineering decision, as it allowed you to develop the entire cloud and frontend stack in parallel instead of being blocked[cite: 148].
+      * [cite\_start]**ESP32 Brownout**: You diagnosed and solved the constant reset loop on the ESP32 by disabling the brownout detector, a common issue when the WiFi radio causes a sudden power draw[cite: 149]." "Of course. Here is the second part of the analysis, diving deeper into the specific features, queries, and role-based functionalities of your Cursen Energy Platform.
+
+### Grafana Queries and Multi-Tenant Filtering
+
+Your system's ability to provide detailed, cost-based analysis while maintaining strict data separation between organizations is powered by sophisticated Flux queries executed by the `liveBilanService`.
+
+**1. The Live Bilan Analysis Query (`liveBilanService.js`)**
+
+The core of your live analysis is a single, powerful Flux query. It is dynamically generated by the `createFluxQuery` function. Here’s a breakdown of how it works:
+
+  * **Data Scoping**: The query starts by selecting the correct InfluxDB bucket and time range provided by the user from the frontend.
+
+    ```flux
+    data = from(bucket: "${bucket}")
+      |> range(start: ${startTime}, stop: ${endTime})
+    ```
+
+  * **Multi-Tenant Filtering**: Crucially, it includes a placeholder for a machine filter. When a user on the frontend selects a specific machine, the backend inserts a filter clause like `|> filter(fn: (r) => r.machine_name == "motor_1")`. In Grafana, this filtering is achieved by passing the organization ID and machine ID as template variables in the iframe URL (`&var-machine=${selectedMachine}&var-orgID=${orgId}`), which Grafana then uses to filter the data for its panels.
+
+  * **Tiered Cost Calculation (STEG Model)**: The query implements a complex pricing model that mirrors real-world utility billing. It uses conditional logic (`if/else`) to apply different electricity prices based on the time of year (summer vs. rest of year) and time of day (Summer Peak, Evening Peak, Day, Night).
+
+      * **Summer Pricing (June-August)**:
+          * `0.417 DNT/kWh` (Summer Peak: 8am-2pm)
+          * `0.377 DNT/kWh` (Evening Peak: 7pm-10pm)
+          * `0.290 DNT/kWh` (Day: 6am-8am, 2pm-7pm)
+          * `0.222 DNT/kWh` (Night)
+      * **Standard Pricing**:
+          * `0.377 DNT/kWh` (Evening Peak: 6pm-9pm)
+          * `0.290 DNT/kWh` (Day: 7am-6pm)
+          * `0.222 DNT/kWh` (Night)
+
+    This logic is applied within a `map` function that calculates the cost for each energy data point before summing them up:
+
+    ```flux
+    totalCost = energyData
+      |> map(fn: (r) => {
+          month = date.month(t: r._time)
+          hour = date.hour(t: r._time)
+          // ... conditional logic using the prices above ...
+          return {r with _value: (r._value / 1000.0) * currentPrice}
+      })
+      |> sum() // Finally, sum all individual cost calculations
+    ```
+
+  * **Metric Aggregation**: The query calculates several key performance indicators (KPIs) like peak apparent power (`peakVA`), average power factor (`avgPF`), and total consumption (`totalKWh`). It then uses the `union()` function to combine all these separate calculations into a single, clean table that is sent back to the frontend.
+
+-----
+
+### Role-Based Access Control (RBAC) - A Detailed Breakdown
+
+Your platform implements a clear and secure hierarchy of user roles, enforced by your Express middleware and frontend routing logic.
+
+| Role | Capabilities & Access | Source Files |
+| :--- | :--- | :--- |
+| **SuperAdmin** | **Platform Owner**: Has complete control over the entire platform but does not belong to any single organization.\<br/\>- **Create Organizations**: Can create new client organizations and their initial Admin user.\<br/\>- **Manage Machines**: Can assign or unassign specific machine IDs to any organization.\<br/\>- **View All Orgs**: Can list and view details of all organizations on the platform.\<br/\>- **Dedicated UI**: Is directed to a unique `/super-admin` page and sees a simplified sidebar focused on platform management. | `superadmin.js`, `User.js`, `authMiddleware.js`, `App.tsx`, `Sidebar.tsx` |
+| **Admin** | **Organization Manager**: Has full control over their own organization.\<br/\>- **User Management**: Can create, update roles of (Operator/Viewer), and delete users within their organization.\<br/\>- **Machine Management**: Can edit the human-readable `displayName` for machines assigned to their organization.\<br/\>- **Full Data Access**: Has access to all dashboards and analytical tools available to Operators and Viewers. | `users.js`, `machines.js`, `authMiddleware.js`, `SettingsPage.tsx` |
+| **Operator** | **Data Analyst**: Can use the platform's analytical tools.\<br/\>- **Access to Analytics**: Can use the Bilan Predictor and Live Bilan Analyzer to perform calculations and run reports.\<br/\>- **View Dashboards**: Has full access to all data visualization dashboards.\<br/\>- **No Settings Access**: Cannot access the `/settings` page to manage users or machines. | `authMiddleware.js`, `App.tsx`, `BilanPredictorPage.tsx`, `LiveBilanPage.tsx` |
+| **Viewer** | **Observer**: Has read-only access to data.\<br/\>- **View Dashboards**: Can view the Fleet Overview and detailed Machine dashboards.\<br/\>- **Restricted Access**: Cannot access analytical tools or any settings pages. This is the default role for a newly registered user. | `authMiddleware.js`, `App.tsx`, `User.js` |
+
+-----
+
+### Organization & Machine ID Lifecycle
+
+The system for creating and assigning IDs is designed for administrative control and clarity.
+
+1.  **Organization Creation**: The process is initiated exclusively by a **SuperAdmin**.
+2.  **ID Generation**: When the SuperAdmin submits the "Create New Organization" form, the backend creates a new `Organization` document. **MongoDB automatically generates a globally unique `_id`** (e.g., `68b03e6442f93742f72e45b2`) for this document. This `_id` becomes the permanent `organization_id`.
+3.  **Admin Assignment**: The SuperAdmin also provides an email and password for the organization's first Admin user. This new `User` document is created with its `organization` field set to the newly generated `_id`.
+4.  **Machine Assignment**: The SuperAdmin later uses the "Manage Machines" modal to assign specific `machineId` strings (e.g., "motor\_1") to the organization's `machines` array. These `machineId`s are expected to match the identifiers hardcoded in the ESP32 firmware.
+
+### Comprehensive Feature Summary
+
+Your platform is more than just a dashboard; it's a complete management and analysis tool.
+
+  * **Advanced Data Acquisition**:
+
+      * Measures a comprehensive set of 10+ electrical parameters for each of the three phases, including standard (V, I, P, Q, S) and power quality metrics (Fundamental Power, Harmonic Power, Phase Angle, Frequency).
+      * Utilizes overflow-proof 64-bit accumulators in firmware for long-term, lossless energy tracking.
+
+  * **Multi-Tenant Analytics & Visualization**:
+
+      * **Bilan de Puissance Predictor**: An engineering tool to forecast power requirements based on an equipment list and standard coefficients (Ku, Ks, Kr), with results exportable to CSV.
+      * **Live Bilan Analyzer**: A powerful reporting tool to analyze historical performance and calculate KPIs like peak power, total cost (based on a tiered model), and consumption over any time range.
+      * **Real-Time Grafana Dashboards**: Securely embedded, multi-tenant Grafana panels for visualizing live and historical data for both the entire fleet and individual machines.
+
+  * **Comprehensive User & System Management**:
+
+      * **Hierarchical RBAC**: Securely manages user permissions across four distinct roles.
+      * **Organization Management (SuperAdmin)**: A dedicated interface for the platform owner to create and manage client organizations and their machine fleets.
+      * **User Management (Admin)**: An intuitive settings panel for Admins to manage users within their own organization.
+      * **Self-Service Security**: Users can securely change their own password, and a full "Forgot/Reset Password" workflow is implemented using email verification.
+
+  * **Enhanced User Experience**:
+
+      * **Personalized Themes**: Users can choose from 8 different animated background themes, and their preference is saved to their profile.
+      * **Client Onboarding**: A "Request Access" form streamlines the process for new companies to join the platform by sending an automated email to the system owner.
+      * **Modern, Responsive UI**: Built with Material-UI, ensuring a consistent and professional look and feel across the application." "Of course. This third part delves into the foundational firmware configurations that make the hardware functional and outlines a clear, actionable vision for integrating a predictive maintenance model—a key feature that leverages the platform's data collection capabilities.
+
+---
+
+### Part 3: Deeper System Analysis & Future Vision
+
+### Low-Level Firmware Configuration: Enabling the Peripherals
+
+For the STM32 to communicate with the STPM34 sensors (SPI) and the ESP32 (UART), the physical hardware pins and internal clocks must be correctly configured. This critical setup is handled in **`stm32g4xx_hal_msp.c`**. The STM32 HAL (Hardware Abstraction Layer) framework separates this low-level MCU-specific setup from the logical peripheral configuration (e.g., setting the baud rate), making the code cleaner and more portable.
+
+#### **SPI Initialization (`HAL_SPI_MspInit`)**
+
+This function prepares the MCU to act as the SPI master for the STPM34 ICs.
+
+1.  **Enable Clocks**: Before any peripheral can work, it needs a clock signal.
+    * `__HAL_RCC_SPI2_CLK_ENABLE();`: This is the most critical line. It "turns on" the entire SPI2 peripheral inside the microcontroller. Without it, the SPI hardware is dormant and all subsequent configuration is ignored.
+    * `__HAL_RCC_GPIOB_CLK_ENABLE();`: This enables the clock for the GPIO Port B, which hosts the physical pins for SPI2 communication.
+2.  **Configure GPIO Pins**: The code then configures the specific pins (PB13, PB14, PB15) for their SPI roles.
+    * `GPIO_InitStruct.Mode = GPIO_MODE_AF_PP;`: This sets the pins to **"Alternate Function Push-Pull"** mode. This is key, as it disconnects the pins from being standard digital inputs/outputs and internally connects them to the SPI2 peripheral hardware.
+    * `GPIO_InitStruct.Alternate = GPIO_AF5_SPI2;`: This specifies *which* alternate function to use. The STM32G4 datasheet maps "AF5" to the SPI2 peripheral for these specific pins. A mismatch here would result in no communication.
+
+#### **UART Initialization (`HAL_UART_MspInit`)**
+
+This function prepares the MCU for sending the final JSON data to the ESP32.
+
+1.  **Select Peripheral Clock Source**: Unlike SPI, some peripherals like USART can be driven by different internal clocks, which affects baud rate stability.
+    * `PeriphClkInit.Usart2ClockSelection = RCC_USART2CLKSOURCE_HSI;`: This explicitly configures USART2 to use the **High-Speed Internal (HSI)** oscillator as its clock source, ensuring a stable and known frequency for baud rate calculations.
+2.  **Enable Clocks**: Similar to SPI, both the peripheral and its associated GPIO port must be enabled.
+    * `__HAL_RCC_USART2_CLK_ENABLE();`: Powers on the USART2 module.
+    * `__HAL_RCC_GPIOA_CLK_ENABLE();`: Powers on GPIO Port A, where the TX/RX pins (PA2, PA3) are located.
+3.  **Configure GPIO Pins**: The pins are configured for their alternate function, with `GPIO_InitStruct.Alternate = GPIO_AF7_USART2;` correctly mapping them to the USART2 peripheral according to the datasheet.
+
+In essence, the `_msp.c` file is the bridge between the physical world of silicon pins and clock trees and the logical world of software drivers.
+
+---
+
+### Vision for a Predictive Maintenance ML Model 🧠
+
+The rich, high-frequency data collected by your platform is the perfect foundation for moving beyond real-time monitoring to **predictive maintenance**. Here is a practical vision for implementing this feature.
+
+#### **Use Case: Predicting Industrial Motor Bearing Failure**
+
+Let's target a common and high-value use case: predicting the imminent failure of a bearing in an industrial motor (like your "motor_1" machine). Bearing wear is a leading cause of motor failure, and its onset is often preceded by subtle changes in electrical behavior.
+
+#### **1. Feature Engineering (Creating Model Inputs)**
+
+The model won't use raw data directly but rather engineered *features* that capture the motor's health. You already collect the necessary data.
+
+* **Direct Features**:
+    * **Phase Currents**: As bearings wear, friction increases, often leading to a subtle but steady rise in current consumption.
+    * **Harmonic Power**: Mechanical vibrations and electrical stress caused by a failing bearing can introduce more harmonics into the system, increasing the `total_harmonic_power`.
+    * **Power Factor**: Increased friction and inefficiency can cause the motor's `total_power_factor` to degrade under a consistent load.
+* **Time-Series Features** (Calculated by the backend over moving time windows):
+    * **Moving Averages (e.g., 5-min, 30-min)**: Smooths out instantaneous spikes to reveal underlying trends in current and harmonic power.
+    * **Standard Deviation of Current**: A healthy motor under a steady load has low current variance. An increase can indicate mechanical instability.
+    * **Rate of Change**: Tracking how fast the moving average of harmonic power is increasing can be a powerful predictor.
+
+#### **2. Model Selection: Unsupervised Anomaly Detection**
+
+The biggest challenge in predictive maintenance is the lack of labeled "failure" data. Fortunately, we don't need it. We can use an **unsupervised learning** model that learns what "normal" looks like and flags any deviation.
+
+* **Model Choice**: An **Isolation Forest** or an **Autoencoder** (a type of neural network).
+* **Why?**: These models are trained *only* on data from when the motor is operating normally. The Isolation Forest learns to "isolate" anomalies that are different from the dense cluster of normal data points. The Autoencoder learns to reconstruct normal data accurately; when it sees abnormal data, its reconstruction error will be high. This approach is ideal because you have abundant "normal" data.
+
+#### **3. Training & Deployment Workflow**
+
+1.  **Data Collection**: Use the platform to log several weeks of normal operating data for "motor_1" in InfluxDB.
+2.  **Model Training**: In a Python environment (like a Jupyter notebook), query the InfluxDB data. Calculate the time-series features described above. Train the Isolation Forest model on this "normal" feature set.
+3.  **Model Deployment**: Save the trained model (e.g., as a `.pkl` file). Deploy it as a simple API microservice using Flask or FastAPI, containerized with Docker. [cite_start]This fits perfectly into your planned `ml-module` architecture[cite: 132].
+
+#### **4. Platform Integration**
+
+1.  **Real-Time Prediction**: Modify the **Node.js Consumer** (`index.js`). After writing a new data point to InfluxDB, it will make an API call to the deployed ML model with the latest feature data.
+2.  **Receive Anomaly Score**: The ML service will return a simple JSON response, e.g., `{"status": "anomaly", "score": 0.78}` or `{"status": "normal"}`.
+3.  **Trigger Actions**: If the backend receives an "anomaly" status, it can:
+    * Store an "alert" event in MongoDB for historical tracking.
+    * Send a real-time notification to the frontend via WebSockets.
+    * Use the existing `emailService.js` to send an immediate alert to the Admin user.
+4.  [cite_start]**Visualize the Prediction**: The frontend receives the alert and updates the UI, fulfilling your vision of turning the box containing the device yellow or red to indicate a need for maintenance or an impending failure[cite: 139]." 

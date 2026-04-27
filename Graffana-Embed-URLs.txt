@@ -1,0 +1,48 @@
+Dashboard: Power-Monitor (Second Layer: for each singular machine)
+
+	Real time System Overview:
+	
+		Phase Voltage Balance: <iframe src="http://localhost:3000/d-solo/831e6c46-d2f4-439f-87a9-99c1bef4ff30/a325702?orgId=1&timezone=browser&var-machine=motor_1&refresh=5s&panelId=5&__feature.dashboardSceneSolo=true" width="450" height="200" frameborder="0"></iframe>
+
+		Phase Current Balance: <iframe src="http://localhost:3000/d-solo/831e6c46-d2f4-439f-87a9-99c1bef4ff30/a325702?orgId=1&timezone=browser&var-machine=motor_1&refresh=5s&panelId=6&__feature.dashboardSceneSolo=true" width="450" height="200" frameborder="0"></iframe>
+
+		Total Power Factor: <iframe src="http://localhost:3000/d-solo/831e6c46-d2f4-439f-87a9-99c1bef4ff30/a325702?orgId=1&timezone=browser&var-machine=motor_1&refresh=5s&panelId=4&__feature.dashboardSceneSolo=true" width="450" height="200" frameborder="0"></iframe>
+
+		Energy Today: <iframe src="http://localhost:3000/d-solo/831e6c46-d2f4-439f-87a9-99c1bef4ff30/a325702?orgId=1&timezone=browser&var-machine=motor_1&refresh=5s&panelId=3&__feature.dashboardSceneSolo=true" width="450" height="200" frameborder="0"></iframe>
+
+		Total Active Power (kW): <iframe src="http://localhost:3000/d-solo/831e6c46-d2f4-439f-87a9-99c1bef4ff30/a325702?orgId=1&from=1754850084000&to=1755439640898&timezone=browser&var-machine=motor_1&refresh=5s&panelId=2&__feature.dashboardSceneSolo=true" width="450" height="200" frameborder="0"></iframe>
+
+
+	Power Quality Analysis:
+
+		Phase Angle: <iframe src="http://localhost:3000/d-solo/831e6c46-d2f4-439f-87a9-99c1bef4ff30/a325702?orgId=1&timezone=browser&var-machine=motor_1&refresh=5s&panelId=8&__feature.dashboardSceneSolo=true" width="450" height="200" frameborder="0"></iframe>
+
+		Frequency per Phase: <iframe src="http://localhost:3000/d-solo/831e6c46-d2f4-439f-87a9-99c1bef4ff30/a325702?orgId=1&timezone=browser&var-machine=motor_1&refresh=5s&panelId=8&__feature.dashboardSceneSolo=true" width="450" height="200" frameborder="0"></iframe>
+
+		Total Haronic Power: <iframe src="http://localhost:3000/d-solo/831e6c46-d2f4-439f-87a9-99c1bef4ff30/a325702?orgId=1&from=1754850084000&to=1755439665892&timezone=browser&var-machine=motor_1&refresh=5s&panelId=9&__feature.dashboardSceneSolo=true" width="450" height="200" frameborder="0"></iframe>
+
+
+	Operational Insights: 
+
+		Cost Today: <iframe src="http://localhost:3000/d-solo/831e6c46-d2f4-439f-87a9-99c1bef4ff30/a325702?orgId=1&timezone=browser&var-machine=motor_1&refresh=5s&panelId=18&__feature.dashboardSceneSolo=true" width="450" height="200" frameborder="0"></iframe>
+
+		Machine Runtime: <iframe src="http://localhost:3000/d-solo/831e6c46-d2f4-439f-87a9-99c1bef4ff30/a325702?orgId=1&timezone=browser&var-machine=motor_1&refresh=5s&panelId=20&__feature.dashboardSceneSolo=true" width="450" height="200" frameborder="0"></iframe>
+
+
+	Energy Consumption and Cost:
+
+		Daily Energy Consumption: <iframe src="http://localhost:3000/d-solo/831e6c46-d2f4-439f-87a9-99c1bef4ff30/a325702?orgId=1&timezone=browser&var-machine=motor_1&refresh=5s&panelId=14&__feature.dashboardSceneSolo=true" width="450" height="200" frameborder="0"></iframe>
+
+		Load Profile Heatmap: <iframe src="http://localhost:3000/d-solo/831e6c46-d2f4-439f-87a9-99c1bef4ff30/a325702?orgId=1&timezone=browser&var-machine=motor_1&refresh=5s&panelId=14&__feature.dashboardSceneSolo=true" width="450" height="200" frameborder="0"></iframe>
+
+		Energy Flow: <iframe src="http://localhost:3000/d-solo/831e6c46-d2f4-439f-87a9-99c1bef4ff30/a325702?orgId=1&timezone=browser&var-machine=motor_1&refresh=5s&panelId=21&__feature.dashboardSceneSolo=true" width="450" height="200" frameborder="0"></iframe>
+
+
+
+First-Layer-of-the-UI:
+
+		Machines: <iframe src="http://localhost:3000/d-solo/b12764f8-3710-4f0b-9810-a455bb68068a/first-layer-of-the-ui?orgId=1&timezone=browser&panelId=3&__feature.dashboardSceneSolo=true" width="450" height="200" frameborder="0"></iframe>
+
+		Energy Consumption Comparison: <iframe src="http://localhost:3000/d-solo/b12764f8-3710-4f0b-9810-a455bb68068a/first-layer-of-the-ui?orgId=1&timezone=browser&panelId=2&__feature.dashboardSceneSolo=true" width="450" height="200" frameborder="0"></iframe>
+
+		Total Cost: <iframe src="http://localhost:3000/d-solo/b12764f8-3710-4f0b-9810-a455bb68068a/first-layer-of-the-ui?orgId=1&timezone=browser&panelId=1&__feature.dashboardSceneSolo=true" width="450" height="200" frameborder="0"></iframe>

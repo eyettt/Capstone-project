@@ -1,0 +1,47 @@
+# Node.js
+node_modules/
+npm-debug.log
+yarn-error.log
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+env/
+.env
+
+# IAR/STM32
+*.o
+*.out
+*.map
+*.hex
+*.bin
+.vscode/
+
+# OS generated files
+.DS_Store
+.DS_Store?
+._*
+.Spotlight-V100
+.Trashes
+ehthumbs.db
+Thumbs.db
+~$*
+
+# Misc
+*.rar
+*.zip
+*.tar.gz
+*.exe
+
+# Database / Docker Volumes
+influxdb_data/
+mongo_data/
+grafana_data/
+mosquitto/log/
+mosquitto/data/
+
+# Specific Large Folders
+IAR EW 8.4 - Installation guide/

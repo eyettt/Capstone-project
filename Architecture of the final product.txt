@@ -1,0 +1,69 @@
+3-Phase-Power-Monitoring-Platform/
+│
+├── firmware/                          # Hardware-level code
+│   ├── stm32/                         # STM32 firmware (C/C++)
+│   │   ├── drivers/                   # STM32 HAL drivers
+│   │   ├── stpm34_interface/          # STPM34 sensor interface (C)
+│   │   └── uart_handler/              # UART communication module (C)
+│   │
+│   └── esp32/                         # ESP32 gateway firmware (C/C++ - ESP-IDF)
+│       ├── mqtt_client/               # MQTT implementation (C)
+│       ├── uart_handler/              # UART STM32 interface (C)
+│       ├── data_processor/            # JSON processing (C)
+│       └── mock_generator/            # Mock data generator (C)
+│
+├── cloud-infra/                       # Infrastructure as Code
+│   ├── mqtt-broker/                   # Mosquitto config (Docker)
+│   ├── database/                      # MongoDB config (Docker)
+│   └── kubernetes/                    # Production deployment (K8s YAMLs)
+│
+├── backend/                           # Node.js application
+│   ├── src/
+│   │   ├── services/                  # Business logic
+│   │   │   ├── powerCalculation.js    # Node.js: Power balance algorithms
+│   │   │   ├── billingService.js      # Node.js: Cost calculations
+│   │   │   ├── anomalyDetection.js    # Node.js: ML integration interface
+│   │   │   └── dataIngestion.js       # Node.js: MQTT message processing
+│   │   │
+│   │   ├── api/                       # Node.js: Express/REST controllers
+│   │   ├── models/                    # Node.js: MongoDB schemas
+│   │   ├── utils/                     # Node.js: Helper functions
+│   │   ├── subscribers/               # Node.js: MQTT listeners
+│   │   └── websockets/                # Node.js: Real-time updates
+│   │
+│   ├── Dockerfile                     # Containerization
+│   └── package.json                   # Node.js dependencies
+│
+├── ml-module/                         # Machine Learning components
+│   ├── training/                      # Python: Model development
+│   │   ├── anomaly_detection.ipynb    # Python: Jupyter notebook
+│   │   └── requirements.txt           # Python: Dependencies
+│   │
+│   ├── api/                           # Python: Flask/FastAPI
+│   │   ├── app.py                     # Python: ML inference endpoint
+│   │   └── Dockerfile                 # Containerization
+│   │
+│   └── deployment/                    # ML Ops configs
+│       └── tensorflow-serving/        # Production serving
+│
+├── frontend/                          # React/Next.js application
+│   ├── src/
+│   │   ├── components/                # React: UI components
+│   │   │   ├── PhaseVisualization.js  # React: Waveform/phasor display
+│   │   │   └── PowerBalanceCard.js    # React: Balance metrics
+│   │   │
+│   │   ├── pages/                     # Next.js: Page routes
+│   │   ├── services/                  # React: API clients
+│   │   └── contexts/                  # React: State management
+│   │
+│   ├── Dockerfile                     # Containerization
+│   └── package.json                   # React dependencies
+│
+├── monitoring/                        # Observability
+│   ├── prometheus/                    # Metrics config
+│   ├── grafana/                       # Dashboards
+│   └── loki/                          # Log aggregation
+│
+└── scripts/                           # Automation scripts
+    ├── deployment/                    # CI/CD pipelines
+    └── data-simulation/               # Test data generators

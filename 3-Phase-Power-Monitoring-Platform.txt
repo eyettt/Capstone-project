@@ -1,0 +1,152 @@
+3-Phase-Power-Monitoring-Platform/
+│
+├── firmware/                          # Hardware-level code
+│   ├── stm32/                         # STM32 firmware (C/C++)
+│   │   ├── drivers/                   # STM32 HAL drivers
+│   │   ├── stpm34_interface/          # STPM34 sensor interface (C)
+│   │   └── uart_handler/              # UART communication module (C)
+│   │
+│   └── esp32/                         # ESP32 gateway firmware (C/C++ - ESP-IDF)
+│       ├── mqtt_client/               # MQTT implementation (C)
+│       ├── uart_handler/              # UART STM32 interface (C)
+│       ├── data_processor/            # JSON processing (C)
+│       └── mock_generator/            # Mock data generator (C)
+│
+├── cloud-infra/                      # Infrastructure as Code
+│   ├── mqtt-broker/
+│   │   ├── docker-compose.yml
+│   │   └── mosquitto/
+│   │       ├── config/
+│   │       │   ├── mosquitto.conf   #Core config
+│   │       │   └── passwd           #Hashed Credentials
+│   │       ├── certs/				   #TLS certificates
+│   │       ├── data/
+│   │       └── scripts/
+│   │           ├── generate_certs.sh #TLS setup script
+│   │           └── add_user.sh       #User Management
+│   │
+│   ├── database/
+│   │   ├── docker-compose.yml
+│   │   └── init/
+│   │       ├── 01-create-db.js       # MongoDB initialization script
+│   │       └── 02-create-indexes.js
+│   │
+│   ├── monitoring/
+│   │   ├── prometheus/
+│   │   │   ├── prometheus.yml
+│   │   │   └── alert-rules.yml
+│   │   ├── grafana/
+│   │   │   ├── provisioning/
+│   │   │   │   ├── dashboards/
+│   │   │   │   │   └── power-dashboard.json
+│   │   │   │   └── datasources/
+│   │   │   │       └── prometheus.yml
+│   │   │   └── config.ini
+│   │   └── loki/
+│   │       └── loki-config.yaml
+│   │
+│   └── backend/
+│       └── kubernetes/
+│           ├── deployment.yaml
+│           └── service.yaml
+│
+├── backend/                          # Node.js Application
+│   ├── src/
+│   │   ├── services/
+│   │   │   ├── powerCalculation.js
+│   │   │   ├── billingService.js
+│   │   │   ├── anomalyDetection.js
+│   │   │   └── dataIngestion.js
+│   │   │
+│   │   ├── api/
+│   │   │   └── v1/
+│   │   │       ├── devices.js
+│   │   │       ├── alerts.js
+│   │   │       └── index.js
+│   │   │
+│   │   ├── models/
+│   │   │   └── DeviceData.js
+│   │   │
+│   │   ├── utils/
+│   │   │   ├── logger.js
+│   │   │   ├── validation.js
+│   │   │   └── security.js
+│   │   │
+│   │   ├── subscribers/
+│   │   │   └── mqttSubscriber.js
+│   │   │
+│   │   ├── websockets/
+│   │   │   └── realtime.js
+│   │   │
+│   │   └── index.js
+│   │
+│   ├── Dockerfile
+│   ├── .env.example
+│   └── package.json
+│
+├── frontend/                         # React/Next.js Application
+│   ├── src/
+│   │   ├── components/
+│   │   │   ├── dashboard/
+│   │   │   │   ├── PhaseVisualization.jsx
+│   │   │   │   ├── PowerBalanceCard.jsx
+│   │   │   │   └── LiveValues.jsx
+│   │   │   │
+│   │   │   ├── layout/
+│   │   │   │   ├── Sidebar.jsx
+│   │   │   │   └── Header.jsx
+│   │   │   │
+│   │   │   └── common/
+│   │   │       ├── Chart.jsx
+│   │   │       └── AlertBadge.jsx
+│   │   │
+│   │   ├── pages/
+│   │   │   ├── index.jsx
+│   │   │   ├── device/
+│   │   │   │   └── [deviceId].jsx
+│   │   │   └── _app.jsx
+│   │   │
+│   │   ├── services/
+│   │   │   ├── api.js
+│   │   │   └── websocket.js
+│   │   │
+│   │   ├── contexts/
+│   │   │   └── DeviceContext.jsx
+│   │   │
+│   │   ├── styles/
+│   │   │   └── global.css
+│   │   │
+│   │   └── utils/
+│   │       └── helpers.js
+│   │
+│   ├── Dockerfile
+│   ├── next.config.js
+│   └── package.json
+│
+├── ml-module/                        # Machine Learning Components
+│   ├── training/
+│   │   ├── train.py
+│   │   ├── requirements.txt
+│   │   └── models/
+│   │       └── anomaly_model.pkl
+│   │
+│   ├── api/
+│   │   ├── app.py
+│   │   ├── Dockerfile
+│   │   └── requirements.txt
+│   │
+│   └── deployment/
+│       └── tensorflow-serving/
+│           ├── config.json
+│           └── model.config
+│
+└── scripts/                          # Automation Scripts
+    ├── deployment/
+    │   ├── deploy.sh
+    │   └── ci-cd/
+    │       ├── github-actions.yml
+    │       └── jenkinsfile
+    │
+    └── data-simulation/
+        ├── mqtt-publisher.py
+        └── generate_test_data.py

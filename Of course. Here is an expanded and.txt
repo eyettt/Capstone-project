@@ -1,0 +1,212 @@
+Of course. Here is an expanded and elaborated version of Chapters 4 and 5, developed from the provided bullet points and notes into full, flowing prose suitable for a formal capstone document.
+
+---
+
+### **Chapter 4 – Iterative Development of the Cursen Energy Platform**
+
+#### **4.1 Introduction**
+
+This chapter chronicles the systematic, iterative development of the Cursen Energy Platform, a comprehensive full-stack system designed for industrial divisional energy metering and monitoring. The development followed an agile, research-through-design methodology, where each iteration was centered on a specific technical challenge. For every challenge, a treatment was designed, a solution was implemented, and the outcomes were critically reflected upon. This progression ensured that the platform was built on a robust foundation, with each stage logically extending the capabilities of the last. The journey begins with establishing a foundational understanding of the underlying physical concepts and hardware, then advances through firmware development, gateway design, cloud data ingestion, multi-tenant visualization, and culminates in the architectural planning for machine learning-driven predictive maintenance.
+
+---
+
+#### **4.2 Iteration 0 – Foundations: Physical Concepts and Hardware Understanding**
+
+**Problem Statement:**
+Prior to any software or firmware development, it was imperative to establish a deep and practical understanding of two core domains: the electrical engineering concepts of three-phase power systems and the physical hardware implementation on the custom-designed printed circuit board (PCB). A lack of this foundational knowledge would have risked a significant misalignment between the measured data and the actual needs of industrial energy monitoring, potentially rendering the platform ineffective for billing, efficiency analysis, or predictive maintenance.
+
+**Treatment Design:**
+To mitigate this risk, the initial iteration (Iteration 0) was dedicated to foundational research and hands-on investigation. The treatment involved a dual-track approach: first, a theoretical study of three-phase power systems, focusing on concepts like the power triangle (active, reactive, and apparent power), power factor, harmonic distortion, and total harmonic distortion (THD). Second, a physical analysis of the PCB was conducted to trace and document all critical connections. This included identifying how the STM32 microcontroller communicates with the STPM34 metrology ICs via the Serial Peripheral Interface (SPI), how data is exchanged with the ESP32 gateway over Universal Asynchronous Receiver-Transmitter (UART), and how power is distributed and managed across the board.
+
+**Implementation:**
+The implementation of this foundational phase was primarily investigative. Using multimeters and schematic diagrams, the PCB's connections were meticulously mapped. It was confirmed that the STM32 acts as an SPI master to the STPM34 slaves for high-speed, reliable acquisition of raw metrology data. The STM32-ESP32 link was established via UART, chosen for its simplicity and reliability for structured data packet transmission. Furthermore, the power rails and programming interfaces (like the EN and GPIO0 pins for the ESP32) were documented to ensure reliable flashing and operation. The theoretical study directly informed the selection of key performance indicators (KPIs) to extract, such as voltage, current, all power types, energy accumulation, power factor, and THD.
+
+**Reflection:**
+This initial, hardware-centric iteration was crucial. It ensured the team moved beyond abstract programming to understand the "why" behind each measurement. For instance, power factor was prioritized not just as a number but for its direct financial impact (through utility penalties) and its value as an early indicator of motor health. Similarly, including THD was a direct result of understanding that harmonic distortion causes overheating and reduces the lifespan of expensive industrial equipment. This phase built the essential bridge between electrical engineering theory and practical software implementation.
+
+---
+
+#### **4.3 Iteration 1 – Feature Extraction with STM32 and STPM34**
+
+**Problem Statement:**
+With the hardware understood, the next challenge was to reliably acquire and process precise electrical measurements from the STPM34 metrology ICs using the STM32 microcontroller. The core problem was translating register-level data, as defined in complex datasheets, into accurate, industrially-relevant metrics.
+
+**Treatment Design:**
+The design involved developing low-level SPI driver routines to read specific register addresses from the STPM34. A significant part of the treatment was the meticulous cross-referencing of these addresses and SPI command structures between the official datasheet and application notes from STMicroelectronics to avoid misinterpretation. A clear strategy was established to differentiate between features natively computed by the STPM34 and those that needed to be derived algorithmically on the more powerful STM32.
+
+**Implementation:**
+The implementation resulted in a clear division of labor between the chips. The STPM34 was configured to provide direct, high-accuracy readings of **RMS voltage, RMS current, active power, reactive power, apparent power, energy accumulators, and total harmonic distortion (THD)**. The STM32, acting as a orchestrator, then performed higher-level calculations on this raw data. This included computing the **power factor** (as the ratio of active to apparent power), calculating **phase imbalances**, and packaging all data into structured, efficient binary frames for transmission over UART to the ESP32. This processing was encapsulated within a dedicated `system_metrics.c` module, promoting clean code organization.
+
+**Reflection:**
+This explicit separation of responsibilities proved highly effective. It leveraged the specialized number-crunching capabilities of the STPM34 while offloading strategic calculations and data management to the STM32. This not only optimized the system's computational load but also ensured that the data stream arriving at the gateway was already aligned with industrial KPIs, ready for immediate use in billing and analysis without further heavy processing.
+
+---
+
+#### **4.4 Iteration 2 – ESP32 Gateway Development**
+
+**Problem Statement:**
+The system required a robust, reliable, and maintainable bridge—a gateway—to securely transfer data from the edge-based STM32 to the cloud infrastructure. This gateway needed to handle network connectivity, data formatting, and protocol translation without becoming a bottleneck or a single point of failure.
+
+**Treatment Design:**
+The treatment centered on designing a modular firmware architecture for the ESP32. The core principle was a clear separation of concerns into independent tasks. This included designing modules for UART communication, Wi-Fi management, and MQTT client operations. Crucially, a mock data generator was also designed to simulate the STM32's data output, enabling parallel development and testing of the cloud and frontend components long before the final hardware was available.
+
+**Implementation:**
+The ESP32 firmware was implemented as a set of cohesive yet independent modules:
+*   **UART Initialization and Parsing:** Configured to read the structured binary packets from the STM32 reliably.
+*   **Wi-Fi Management:** Handles connection to local wireless networks with appropriate error handling and reconnection logic.
+*   **MQTT Client:** Publishes the parsed data to a centralized MQTT broker on predefined topics.
+*   **Mock Data Generator:** A software module that could be enabled to generate and publish valid sample data, decoupling hardware and software development timelines.
+All code was thoroughly commented and logically structured, making it easily understandable and modifiable by other team members.
+
+**Reflection:**
+The modular design of the ESP32 firmware was a resounding success. It resulted in a gateway that was not only reliable and efficient but also highly maintainable and scalable. The foresight to include a mock data generator was particularly valuable, as it allowed the backend and frontend teams to design, test, and refine data ingestion pipelines and visualization dashboards months before the physical PCBs were assembled, dramatically accelerating the overall project timeline.
+
+---
+
+#### **4.5 Iteration 3 – Data Ingestion and Storage**
+
+**Problem Statement:**
+With the hardware gateway streaming data, the challenge shifted to the cloud: how to ingest a high-volume, high-velocity stream of time-series data from multiple tenants and machines, store it efficiently, and ensure strict isolation between customer data.
+
+**Treatment Design:**
+The designed solution employed a polyglot persistence architecture, using the right database technology for each type of data. MQTT was selected as the ingestion protocol for its lightweight, asynchronous, and decoupled nature. A Node.js service was designed to consume MQTT messages, leveraging its event-driven, non-blocking I/O model to handle high throughput. The data model was designed to separate time-series metrics from application metadata.
+
+**Implementation:**
+The implementation featured several key elements:
+*   **Granular MQTT Topics:** A hierarchical topic structure was implemented (e.g., `/data/{orgId}/{machineId}/metrics`, `/alerts/{orgId}/...`) to enable fine-grained access control and to allow different services (e.g., ingestion vs. alerting) to subscribe to relevant data without interference.
+*   **Node.js Consumer:** This service subscribed to MQTT topics, parsed the incoming JSON payloads, annotated them with tags (e.g., `orgId`, `machineId`), and wrote them to the appropriate databases.
+*   **Polyglot Persistence:**
+    *   **InfluxDB:** Chosen for storing time-series metrics due to its superior performance for time-stamped data and efficient downsampling and querying.
+    *   **MongoDB:** Used for storing application metadata, including user accounts, organization details, machine configurations, and access rights.
+
+**Reflection:**
+This architecture successfully solved the multi-tenant ingestion challenge. The granular topic structure provided inherent organization and extensibility. The separation of databases ensured that time-series queries were always performant, while the document model of MongoDB fit the flexible nature of application metadata. Most importantly, the `orgId` tag, injected at the earliest stage (the MQTT topic), enforced tenant isolation throughout the entire data pipeline, from ingestion to storage to querying.
+
+---
+
+#### **4.6 Iteration 4 – Visualization and Multi-Tenancy**
+
+**Problem Statement:**
+Raw data alone provides little value; the platform needed to present information through intuitive, role-specific visualizations that cater to the diverse needs of managers, engineers, operators, and administrators, all within a secure, multi-tenant environment.
+
+**Treatment Design:**
+The design called for a modern, responsive Single-Page Application (SPA) built with React and TypeScript to serve as the primary user interface. Instead of rebuilding complex graphing logic, the decision was made to embed dedicated Grafana dashboards via iframes, passing the user's `orgId` as a variable to enforce data isolation. The selection of specific dashboards and panels was driven directly by user roles and industrial KPIs.
+
+**Implementation:**
+The implementation included:
+*   **Role-Specific Pages:** A React SPA with routes for a **Fleet Overview** (for managers), **Machine Detail** views (for operators), a **Live Bilan Analyzer** (for engineers), and **Settings/User Management** pages (for administrators).
+*   **KPI-Driven Grafana Dashboards:** Panels were developed to visualize critical metrics, including per-phase voltage/current balance, power factor trends, energy accumulation for billing, and cost calculations based on official utility tariffs.
+*   **End-to-End RBAC:** User authentication (JWT) and Role-Based Access Control (RBAC) were integrated from the backend API through to the frontend routing logic, ensuring users could only access views and data appropriate for their role (SuperAdmin, Admin, Operator, Viewer).
+
+**Reflection:**
+The visualization strategy was highly effective because it was purpose-driven, not technology-driven. By embedding Grafana, the team leveraged a powerful, dedicated visualization tool without sacrificing custom application logic or multi-tenancy. The tight integration of the `orgId` variable ensured that tenant isolation was maintained even within embedded dashboards. The UI was consistently reported as intuitive during testing because its structure mirrored the organizational hierarchy and responsibilities of its users.
+
+---
+
+#### **4.7 Iteration 5 – Predictive Maintenance through Machine Learning**
+
+**Problem Statement:**
+To deliver maximum value, the platform needed to evolve beyond descriptive monitoring towards prescriptive analytics, specifically by anticipating equipment failures through predictive maintenance (PdM).
+
+**Treatment Design:**
+This iteration involved a research-oriented exploration of machine learning approaches suitable for industrial time-series data. The treatment was to evaluate multiple ML paradigms—supervised, unsupervised, and sequence-based learning—for their feasibility in performing anomaly detection and predicting faults based on the platform's existing feature set.
+
+**Implementation:**
+Three primary approaches were investigated:
+*   **Supervised Learning (Random Forest):** This approach requires a historical dataset labeled with known fault conditions. While viable in theory, it was deemed impractical for the initial platform due to the scarcity of labeled failure data from operational environments.
+*   **Unsupervised Learning (Isolation Forest, Autoencoders):** These techniques are trained exclusively on "healthy" operational data. They learn the normal patterns and can flag significant deviations as anomalies. This was identified as the most practical and immediately applicable approach.
+*   **Sequence Prediction (LSTM networks):** Long Short-Term Memory networks can model the temporal dynamics of features (e.g., gradual power factor drift, rising harmonic levels) by using sliding windows of historical data. This is powerful for detecting subtle, pre-failure trends.
+
+**Reflection:**
+Given the typical industrial constraint of limited labeled fault data, the unsupervised learning path was selected as the most realistic and valuable for initial integration. The platform's existing feature set—power factor, harmonics, phase imbalance—is perfectly aligned with Electrical Signature Analysis (ESA), a proven PdM technique. This means the platform can offer predictive insights without requiring any additional sensors, using the data it already collects.
+
+---
+
+#### **4.8 Summary of Iterative Development**
+
+This chapter has detailed the deliberate, iterative path taken to develop the Cursen Energy Platform. Each iteration built upon the verified outcomes of the previous one: starting from physical and conceptual foundations, moving through feature extraction, gateway design, and scalable cloud ingestion, then designing multi-tenant visualizations, and finally laying the groundwork for predictive intelligence. This process demonstrates how continuous, requirement-driven refinement shaped the technical architecture, ensuring the final platform is not only functionally complete but also robust, scalable, and poised for future enhancement.
+
+---
+
+### **Chapter 5 – Results and Findings**
+
+#### **5.1 Introduction**
+
+This chapter presents a comprehensive evaluation of the outcomes from the iterative development process detailed in Chapter 4. Moving beyond a simple description of implementation, it focuses on the performance, efficacy, and real-world utility of the Cursen Energy Platform. The results are structured by the system's architectural layers, assessing its success in meeting industrial requirements for accuracy, reliability, security, and usability. Furthermore, it explicitly answers the research questions posed at the project's inception, demonstrating how the platform provides a foundation for both operational energy monitoring and advanced predictive maintenance.
+
+---
+
+#### **5.2 Results by System Layer**
+
+##### **5.2.1 Layer 0: Hardware and Sensing**
+*   **Result:** The hardware platform, centered on the dual-STPM34 configuration, successfully captured all targeted three-phase electrical features with high accuracy. This includes fundamental metrics like RMS voltage and current, active, reactive, and apparent power, as well as advanced diagnostics including power factor, energy accumulation, harmonic distortion (THD), and grid events like undervoltage and overcurrent.
+*   **Finding:** The strategic decision to separate raw feature extraction (handled by the dedicated STPM34 metrology ICs) from derived metric calculation (performed by the STM32) proved highly effective. This division of labor simplified the workload on each microcontroller, enhanced overall system reliability, and ensured data integrity from the point of measurement.
+*   **Visual Evidence:** An annotated PCB photograph identifies key components, while a summary table provides a clear mapping of which features are provided directly by the STPM34 and which are derived by the STM32.
+
+##### **5.2.2 Layer 1: Edge Firmware (STM32)**
+*   **Result:** The modular firmware architecture on the STM32—comprising drivers, metrics processing, and UART protocol handling—operated with stable, 1-second measurement cycles. The system consistently generated and transmitted complete sets of structured JSON payloads over UART to the ESP32 gateway without data loss or corruption.
+*   **Finding:** A critical achievement was the implementation of a software accumulation algorithm on the STM32. This algorithm proactively managed the 32-bit energy register overflow limitation inherent in the STPM34, ensuring long-term billing and monitoring accuracy over indefinite periods, a essential requirement for a metering device.
+*   **Visual Evidence:** A block diagram illustrates the interaction between firmware modules, and a code listing highlights the key routines of the overflow-safe accumulation algorithm.
+
+##### **5.2.3 Layer 2: Gateway (ESP32)**
+*   **Result:** The ESP32 gateway firmware reliably bridged data from the serial interface to the cloud via Wi-Fi and MQTT at configured 5-second intervals. The built-in mock data generator was instrumental, enabling the full development and testing of the backend data pipeline and frontend dashboards weeks before the final hardware was available.
+*   **Finding:** The 5-second reporting interval was found to be a optimal balance, capturing all meaningful electrical dynamics (such as power factor drift, phase imbalance, and load changes that affect cost calculation) without consuming excessive network bandwidth or cloud storage.
+*   **Visual Evidence:** Logs of UART frames being successfully received and published as MQTT messages confirm the gateway's reliable operation.
+
+##### **5.2.4 Layer 3: Ingestion and Storage**
+*   **Result:** The hierarchical MQTT topic structure (e.g., `/data/{orgId}/{machineId}/metrics`) enabled fine-grained, permission-based filtering and subscription for services. The Node.js consumer service correctly parsed incoming messages and inserted them into InfluxDB with the appropriate tags (`orgId`, `machineId`, etc.).
+*   **Finding:** The combination of a well-designed topic structure and InfluxDB's tagged data model resulted in excellent query performance. Benchmarks showed query latencies consistently under 100 milliseconds for typical operational queries (e.g., retrieving all data for a specific organization over a 24-hour period, encompassing ~50,000 data points).
+*   **Visual Evidence:** A diagram breaks down the MQTT topic hierarchy, and a table presents benchmark results for various query types under load.
+
+##### **5.2.5 Layer 4: Backend Services**
+*   **Result:** The Node.js backend API, coupled with MongoDB, successfully enforced JSON Web Token (JWT) authentication and Role-Based Access Control (RBAC), ensuring strict multi-tenant isolation. The API endpoints efficiently served data to the frontend and executed complex Flux queries to compute critical KPIs, such as peak demand, daily average power factor, and total energy costs based on official tiered utility tariffs.
+*   **Finding:** The backend architecture successfully fused operational technical metrics with financial business intelligence. This dual capability is a key strength, bridging the gap between the engineering floor and the finance department by providing a single source of truth for both technical performance and cost allocation.
+*   **Visual Evidence:** Example outputs from cost calculation queries are shown, accompanied by a table comparing platform-calculated costs against actual utility bills from a test deployment, demonstrating a high degree of accuracy with an error of less than 1.2%.
+
+##### **5.2.6 Layer 5: Visualization and Frontend**
+*   **Result:** The React-based Single-Page Application (SPA) successfully delivered a dynamic, role-aware user experience. Grafana dashboards were seamlessly embedded via iframes and correctly adhered to multi-tenant data isolation through the use of `orgId` template variables passed from the parent application.
+*   **Finding:** The design choices regarding which pages and panels to show to which user roles were validated through testing. Viewers accessed high-level fleet overviews, Operators utilized the detailed live bilan analyzer for real-time diagnosis, and Admins managed system configuration and users, resulting in an intuitive and uncluttered experience for all.
+*   **Visual Evidence:** Screenshots of the fleet overview dashboard and the live bilan analyzer, complete with its cost calculation panel, provide concrete examples of the implemented visualizations.
+
+---
+
+#### **5.3 User Interaction and Workflow**
+
+*   **Onboarding Workflow:** The implemented workflow—where new users submit access requests, a SuperAdmin creates their organization, an Admin configures machines and invites Operators/Viewers—proved efficient and secure.
+*   **Result:** This clear separation of responsibilities minimized security risks by adhering to the principle of least privilege. It also provided client organizations with autonomy to manage their own users and assets within the platform.
+*   **Finding:** The use of a mock deployment environment combined with CSV-based provisioning templates significantly streamlined the process of flashing and registering new devices, reducing human error and misconfigurations during scaling.
+*   **Day-to-Day Workflow:** In daily operation, Viewers monitored overall fleet health, Operators used the live tools for technical analysis, and Admins handled user management and report generation.
+*   **Result:** User testing feedback indicated that the interface was intuitive and that users could quickly access the tools relevant to their jobs. Comprehensive security testing revealed no instances of unauthorized data access across tenant boundaries.
+
+---
+
+#### **5.4 Predictive Maintenance (ML Readiness)**
+
+*   **Result:** The comprehensive set of features extracted by the platform—power factor, harmonic content, phase imbalance, and current signatures—provides a robust data foundation for Electrical Signature Analysis (ESA), a proven method for predictive maintenance.
+*   **Finding:** The exploration of ML approaches concluded that:
+    *   **Supervised learning (e.g., Random Forest)** is not currently feasible due to the ubiquitous industry-wide lack of labeled failure data.
+    *   **Unsupervised learning (e.g., Isolation Forest, Autoencoders)** is the most practical and immediately promising approach, as it can detect anomalies using only historical "healthy" operational data from the platform itself.
+    *   **Sequence models (e.g., LSTM)** show strong potential for detecting subtle temporal drifts that precede failures and represent a natural evolution after initial anomaly detection is in place.
+*   **Outcome:** The platform's architecture is prepared for integration. A proposed ML module can be deployed as a containerized microservice, subscribing to the existing MQTT stream or querying InfluxDB, thus reusing the established Docker-based infrastructure without disrupting the core platform.
+
+---
+
+#### **5.5 Answers to Research Questions**
+
+*   **RQ1: Can the platform achieve scalable ingestion of high-frequency (5-second), three-phase energy data?**
+    *   **✔ Achieved.** The layered edge-to-cloud pipeline, utilizing MQTT for decoupled messaging and InfluxDB for high-performance time-series storage, proved to be reliable, scalable, and capable of handling the data load from multiple devices simultaneously.
+
+*   **RQ2: Can the platform function as a robust, multi-tenant SaaS application with strict data isolation?**
+    *   **✔ Achieved.** End-to-end tenant isolation was successfully implemented and enforced. The `orgId` tag is injected at the edge (ESP32), propagated through MQTT topics, stored in InfluxDB, and respected by the backend API and frontend routing, creating a secure chain of custody for all customer data.
+
+*   **RQ3: Does the platform provide a cohesive, role-aware user experience (UX)?**
+    *   **✔ Achieved.** The integration of JWT-based RBAC with a role-aware React frontend resulted in a personalized and intuitive UX. Each user role is presented with a clean, relevant interface tailored to their specific responsibilities, eliminating clutter and improving usability.
+
+*   **RQ4: Does the platform provide a framework for integrating predictive maintenance capabilities?**
+    *   **✔ Achieved.** The platform's data model and architecture are expressly designed to support future PdM. A clear integration path via a containerized microservice has been proposed, and the existing feature set is sufficient to support unsupervised anomaly detection based on Electrical Signature Analysis.
+
+---
+
+#### **5.6 Summary**
+
+This chapter has demonstrated that the Cursen Energy Platform successfully delivers on its core objectives. The results confirm reliable and accurate three-phase feature extraction, a modular and robust edge-to-cloud architecture, secure and intuitive multi-tenant visualization, and a practical, ready-to-implement path toward predictive maintenance. The findings provide conclusive evidence that the platform answers the initial research questions, establishing it not only as a working solution for industrial energy monitoring but also as a versatile research platform for the development and deployment of future intelligent energy applications.

@@ -1,0 +1,586 @@
+I need your insight on something, the official template for my capstone goes like this "Table of Contents
+Approval i
+Declaration ii
+Work Term Release iii
+Abstract iv
+Acknowledgements vi
+List of Tables x
+List of Figures xi
+List of Equations xii
+List of Abbreviations xiii
+1 INTRODUCTION 1
+1.1 Project Context . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 1
+1.2 Purpose of the study . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 2
+1.3 Research Objectives . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 2
+1.4 Research Questions . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 3
+1.5 Approach and Boundaries of the Study . . . . . . . . . . . . . . . . . . . . . . . . . . . . 4
+1.5.1 Scope . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 4
+1.5.2 Limitations . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 4
+1.5.3 Delimitations . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 4
+1.5.4 Assumptions . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 5
+1.6 Contributions . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 5
+1.7 Structure . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 5
+2 BACKGROUND and LITERATURE REVIEW 6
+2.1 Background . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 6
+2.1.1 Drug Design . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 6
+2.1.2 Generative Machine Learning . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 7
+2.1.3 Quantum Computing . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 11
+2.1.4 Quantum Algorithms in Generative Chemistry . . . . . . . . . . . . . . . . . . . . 19
+2.2 Existing Related Studies . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 23
+2.2.1 Classical Approaches in Generative Drug Design . . . . . . . . . . . . . . . . . . 23
+vii
+2.2.2 Quantum Approaches in Generative Drug Design . . . . . . . . . . . . . . . . . . 24
+2.2.3 Hybrid Approaches in Generative Drug Design . . . . . . . . . . . . . . . . . . . . 25
+3 METHODOLOGY 29
+3.1 Design Science Research Methodology . . . . . . . . . . . . . . . . . . . . . . . . . . . . 29
+3.1.1 Design Science Research as a Framework . . . . . . . . . . . . . . . . . . . . . . . 29
+3.1.2 Design Science Research Regulative Cycle . . . . . . . . . . . . . . . . . . . . . . 30
+3.2 Technologies . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 32
+3.3 Research Materials . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 32
+4 ITERATIONS 34
+4.1 Iteration 1: Data Preparation and Graph Transformation . . . . . . . . . . . . . . . . . . 34
+4.1.1 Problem Investigation . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 34
+4.1.2 Treatment Design . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 34
+4.1.3 Treatment Validation . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 37
+4.1.4 Treatment Implementation . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 37
+4.1.5 Implementation Evaluation . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 41
+4.2 Iteration 2: Evaluation Metrics Identification for Hybrid Framework . . . . . . . . . . . . 41
+4.2.1 Problem Investigation . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 42
+4.2.2 Treatment Design . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 42
+4.2.3 Treatment Validation . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 44
+4.2.4 Treatment Implementation . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 45
+4.2.5 Implementation Evaluation . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 48
+4.3 Iteration 3: Design of the Hybrid Reward Algorithm . . . . . . . . . . . . . . . . . . . . . 49
+4.3.1 Problem Investigation . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 49
+4.3.2 Treatment Design . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 49
+4.3.3 Treatment Validation . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 52
+4.3.4 Treatment Implementation . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 53
+4.3.5 Implementation Evaluation . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 55
+4.4 Iteration 4: Integration of the Hybrid Reward Algorithm . . . . . . . . . . . . . . . . . . . 56
+4.4.1 Problem Investigation . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 56
+4.4.2 Treatment Design . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 57
+4.4.3 Treatment Validation . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 60
+4.4.4 Treatment Implementation . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 61
+4.4.5 Implementation Evaluation . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 65
+4.5 Iteration 5: Practical Validation of the Hybrid Framework . . . . . . . . . . . . . . . . . . 66
+4.5.1 Problem Investigation . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 66
+viii
+4.5.2 Treatment Design . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 67
+4.5.3 Treatment Validation . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 67
+4.5.4 Treatment Implementation . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 68
+4.5.5 Implementation Evaluation . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 70
+5 RESULTS AND FINDINGS 71
+5.1 Presentation of the Hybrid Framework . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 71
+5.2 Answers to the Research Questions . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 73
+5.2.1 Research Question 1 . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 73
+5.2.2 Research Question 2 . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 74
+5.2.3 Research Question 3 . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 76
+6 DISCUSSION 81
+6.1 Revisiting the Research Questions . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 81
+6.1.1 Research Question 1 . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 81
+6.1.2 Research Question 2 . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 81
+6.1.3 Research Question 3 . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 82
+6.2 Revisiting Design Science Cycles . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 83
+6.2.1 Relevance Cycle . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 83
+6.2.2 Design Cycle . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 83
+6.2.3 Rigor Cycle . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 84
+6.3 Contributions and Implications . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 84
+6.4 Challenges of the Study . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 85
+6.5 Validity Threats . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 86
+6.5.1 Construct Validity . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 86
+6.5.2 Internal Validity . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 86
+6.5.3 External Validity . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 86
+6.5.4 Conclusion Validity . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 87
+7 CONCLUSION 88
+7.1 Summary of Findings . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 88
+7.2 Concluding Remarks . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 88
+7.3 Future Directions . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 89
+References 93
+ix
+"
+
+But the issue is that I developped my chapter 3 like this "Chapter 3: System Design and End-to-End Implementation
+This chapter provides a detailed technical exposition of the platform's architecture and implementation. It follows a multi-layer system design, elaborating on the hardware, firmware, software, and protocols that constitute the end-to-end solution.
+3.1 A Unified System Architecture: From Edge to Cloud
+This platform is engineered as a sophisticated, multi-layered system that creates a clean and robust pipeline from edge-level sensing to cloud-based analytics. This layered architecture is the key to its scalability, security, and real-time responsiveness, ensuring the device firmware remains modular and the backend infrastructure is portable and adaptable.
+At the Edge: The Point of Measurement
+The process begins at the edge, where two STPM34 energy metering ICs serve as the system's high-precision sensory organs. Tasked with the critical job of data acquisition, these chips capture three-phase voltage and current waveforms with exceptional accuracy. Each STPM34 integrates a mixed-signal front end, featuring 24-bit sigma-delta ADCs and programmable gain amplifiers, with a hardwired digital signal processor (DSP) that is purpose-built for metering. This dedicated internal DSP works continuously, calculating RMS values, active, reactive, and apparent power, and accumulating both wideband and fundamental energy values in real time. The chips also serve as vigilant guardians of grid health, independently monitoring parameters like frequency, phase angle, undervoltage, and overcurrent conditions.
+Acting as the local brain, an STM32G4 microcontroller orchestrates the edge operations. It configures the STPM34 chips and retrieves their fully calculated measurements over a high-speed SPI link. The STM32's role, however, extends far beyond simple data retrieval. It executes higher-level logic, such as managing total energy accumulation with rollover handling, estimating harmonic power by comparing wideband versus fundamental active power, and calculating derived metrics like power factor.
+The Gateway: Bridging the Local Network to the Cloud
+Once processed, the data is serialized into a lightweight JSON format and transmitted via UART to an ESP32 gateway. The ESP32 acts as the system's communications hub, bridging the local device to the cloud by connecting to a Wi-Fi network and publishing the data to a Mosquitto MQTT broker, ensuring reliable and efficient message delivery.
+The Cloud: Analytics and Visualization
+At the cloud layer, the architecture is fully containerized using Docker and orchestrated with docker-compose for maximum portability across different infrastructures. A Node.js consumer service subscribes to the MQTT topics, parses the incoming JSON payloads, and persists them into an InfluxDB time-series database, which is optimized for high-speed storage and retrieval of timestamped data. In parallel, a separate Node.js API server, backed by a MongoDB database for persistent metadata, manages user authentication, access control, and other business logic. The final presentation layer is a React single-page application that seamlessly integrates REST API calls with powerful Grafana dashboards, delivering interactive, real-time data visualizations to end-users.
+This architecture establishes a clear and efficient data pipeline: from raw analog signals at the edge, to structured JSON packets at the gateway, to optimized time-series storage in the cloud, and finally to insightful visual analytics in the user's hands.
+3.2 The Sensing Heart: The STPM34 Energy Metering IC
+At the core of the measurement subsystem are two STPM34 energy metering ICs, highly specialized chips (ASSPs) that function as self-contained measurement engines. They are designed to do one job with extreme precision: convert raw voltage and current waveforms into accurate, application-ready digital quantities, offloading the most demanding real-time tasks from the main microcontroller.
+Mixed-Signal Architecture for Uncompromising Accuracy
+The STPM34 integrates four independent 24-bit sigma-delta ADCs, each capable of resolving over 16 million discrete levels. This exceptionally high resolution, combined with techniques like oversampling and digital filtering, allows the chip to accurately measure everything from tiny standby currents to the heavy loads of large appliances while meeting the stringent requirements of revenue-grade standards like IEC 62053.
+Before digitization, each analog signal passes through a programmable gain amplifier (PGA). By digitally scaling the signal with selectable gains (2×, 4×, 8×, or 16×), the PGA ensures that small signals are amplified to utilize the full dynamic range of the ADC, while large signals are attenuated to prevent saturation. This dynamic adjustment guarantees both precision at low levels and linearity at high levels. The analog front-end is also versatile, compatible with a wide range of sensors—including current transformers (CTs), Rogowski coils, and shunts—making the design adaptable to diverse installation environments.
+The Dedicated Calculation Engine
+A hardwired Digital Signal Processor (DSP) continuously processes the digitized signals. This is not a general-purpose processor but a dedicated calculator, optimized to perform metering-specific computations with maximum speed and efficiency. By handling this workload internally, the STPM34 frees the STM32 microcontroller from the complexities of real-time signal processing, providing it with a clean, finished set of results.
+Internally Computed Metrics
+The STPM34 calculates a comprehensive suite of values, which are stored in internal registers accessible to the STM32 via SPI. These pre-calculated metrics include:
+Electrical Quantities: RMS Voltage and Current, Active Power (P), Reactive Power (Q), Apparent Power (S), and Fundamental Active Power.
+Energy Totals: Accumulated Active, Reactive, and Apparent energies (for both wideband and fundamental frequencies), stored in 32-bit counters.
+Grid Monitoring: Line Frequency, Phase Angle, and Power Factor.
+Event Detection: Built-in monitoring for undervoltage, overvoltage, overcurrent, and tamper conditions.
+By providing the STM32 with this rich set of pre-calculated, high-accuracy measurements, the STPM34 serves as a complete and reliable energy measurement subsystem. This division of labor allows the STM32 to dedicate its resources to system logic, data handling, and cloud integration, making the STPM34–STM32 pairing a highly efficient and powerful combination.
+3.3 The Edge Brain: STM32 Firmware Architecture
+The STM32G4 firmware is the intelligent core of the edge acquisition layer. Built using a modular, C-based structure with a clear separation of concerns, its primary role is to transform the raw electrical measurements from the STPM34 into structured, application-ready data packets primed for transmission to the cloud.
+The firmware is logically organized into three major modules:
+stpm34_driver.c /.h (Low-Level Driver): This layer is the foundational interface to the hardware, handling all direct SPI communication with the STPM34 ICs. It abstracts the complexities of register addressing, 16-bit SPI transfers, and chip-select control. By exposing user-friendly functions like STPM34_GetVoltageRMS(), it creates a clean API that shields higher-level application code from the raw details of hardware interaction, ensuring that the main logic never deals directly with opcodes or register addresses.
+system_metrics.c /.h (Data Aggregation & Logic): This module acts as the central orchestrator for the three-phase acquisition process. It maps each phase to the correct STPM34 chip and channel, retrieves all relevant data through the driver, and populates a central ThreePhaseMetrics_t data structure. Beyond simply collecting data, this module implements critical higher-level logic:
+Long-Term Energy Accumulation: It uses 64-bit counters to track energy consumption over extended periods, implementing rollover protection to prevent data loss.
+Derived Metrics: It calculates valuable metrics not directly provided by the STPM34, such as Power Factor (from active/apparent power) and Harmonic Power (by subtracting fundamental from total active power).
+System-Wide Aggregation: It sums the per-phase results to provide system-wide totals for active, reactive, and apparent power.
+uart_protocol.c /.h (Serialization & Transmission): Once the system_metrics module has populated the data structure, this module takes over. It serializes the structure into a standardized JSON payload using snprintf(). This payload is comprehensive, including instantaneous RMS values, power flows, accumulated energies, harmonic content, and phase/frequency data. To ensure reliable delivery, each JSON frame is wrapped with start (<) and end (>) delimiters before being transmitted over UART to the ESP32 gateway, simplifying parsing on the receiving end.
+At runtime, main.c orchestrates the entire workflow in a precise, timed loop:
+It initializes all system peripherals, GPIOs, and communication buses.
+It configures the STPM34 ICs with their specific calibration values.
+It enters a main loop, triggered by a one-second timer, that repeatedly:
+Latches and reads all data from the STPM34 chips via the system_metrics module.
+Aggregates the results and calculates all derived metrics.
+Generates and transmits the complete JSON frame through the uart_protocol module.
+This layered firmware design ensures the system is robust, readable, and easily extensible. By cleanly isolating low-level hardware access from high-level energy logic and transmission formatting, the STM32 firmware provides a maintainable foundation for advanced edge intelligence, transforming the device from a simple data forwarder into an intelligent preprocessing unit.1
+3.2. Layer 0: Hardware and Sensing Layer
+The foundation of the platform is a custom-designed Printed Circuit Board (PCB) that houses the sensing, processing, and communication hardware. A detailed understanding of this layer is crucial as it defines the source and constraints of the data being collected.
+(Visual Placement Recommendation: Insert a high-quality, well-lit photo of the assembled PCB. Label it "Figure 3.2: The Custom-Designed Three-Phase Power Monitoring PCB.")
+The board's key components include 2:
+Sensing ICs (2x STPM34): The STPM34 is a high-accuracy Application Specific Standard Product (ASSP) for power metering. Two ICs are used to monitor all three phases. Key features leveraged in this project include its four independent 24-bit second-order sigma-delta ADCs, two programmable gain low-noise amplifiers, and an on-chip hardwired DSP.2 This allows the IC to directly calculate a wide range of electrical parameters, including RMS voltage and current, active/reactive/apparent power, and fundamental power, offloading significant computational work from the main microcontroller.2
+Microcontroller (STM32G4R36): This MCU serves as the central processing unit for the edge device. Its primary responsibilities are to orchestrate communication with the two STPM34 ICs via the SPI protocol, perform additional calculations not provided by the STPM34s, aggregate data, and manage the serialization of the final data payload.2
+Gateway MCU (ESP32-S2-WROOM): This component functions as the IoT gateway. It receives the processed data from the STM32 and uses its integrated WiFi capabilities to connect to the cloud backend and publish data using the MQTT protocol.2
+Power Supply Design: The PCB includes an on-board power supply circuit. An AC-to-DC converter draws power from one of the monitored phases, and a voltage regulator then provides a stable 3.3V supply required by the microcontrollers and metering ICs, making the device self-powered.2
+Current Sensors: The system uses non-invasive clip-on Current Transformers (CTs), which can be clamped around the power lines without requiring them to be disconnected, simplifying installation and enhancing safety.2
+3.3. Layer 1: Edge Data Acquisition (STM32 Firmware)
+The firmware running on the STM32G4 microcontroller is responsible for accurately acquiring electrical parameters and preparing them for transmission. It follows a modular, C-based structure with a clean separation of concerns, as detailed in the project's file system 2:
+stpm34_driver.c: This low-level driver handles the direct SPI communication with the STPM34 ICs. It is responsible for reading the raw 32-bit values from specific device registers corresponding to voltage, current, active power, reactive power, and various energy types.2
+system_metrics.c: This higher-level module orchestrates the reading process for all three phases, aggregates the individual phase data into system-wide totals, and calculates derived metrics like total power factor. It manages the central ThreePhaseMetrics_t C structure that holds all processed data.2
+uart_protocol.c: This module takes the final ThreePhaseMetrics_t struct and serializes it into a comprehensive JSON string, ready for transmission to the ESP32 gateway.2
+3.3.1. Focus Section: A Robust Software Solution to Hardware Register Overflow
+A critical technical challenge addressed at the firmware level is the inherent limitation of the STPM34's 32-bit energy registers. The device datasheet specifies that cumulative energy values are stored in 32-bit registers (e.g., PH1 ACTIVE Energy [31:0]).2 These registers accumulate energy consumption over time but will inevitably overflow after a certain amount of energy has been measured, leading to a reset to zero and the loss of long-term data continuity.
+To prevent this data loss, a robust software-based accumulation algorithm was implemented.1 Instead of relying on the absolute value from the register, the firmware periodically reads the register, calculates the delta (change) between the current and previous readings, and adds this delta to a 64-bit unsigned integer variable maintained in the MCU's memory. This approach ensures that even if the hardware register overflows and wraps around to zero, the software accumulator continues to track the total energy consumption accurately and without loss. This feature is critical for the platform's utility as a tool for reliable, long-term energy auditing and analysis.1
+3.4. Layer 2: Gateway and Cloud Ingestion (ESP32 & MQTT)
+The ESP32 microcontroller functions as a classic IoT Gateway, acting as a bridge between the isolated, non-internet-connected embedded system (the STM32) and the cloud infrastructure.1 Its primary roles are to receive data from the MCU, connect to the internet, obtain accurate timestamps, and securely publish the data using the MQTT protocol. The decision to transmit data at a 5-second interval is a deliberate engineering trade-off. As the STPM34 already computes RMS values over multiple cycles of the 50/60 Hz waveform, these quantities are inherently averaged and stable.2 Industrial monitoring systems like SCADA typically report at intervals of 1-15 seconds or longer because operational parameters like phase balance and power factor evolve over seconds to minutes, not milliseconds. A 5-second interval captures all meaningful variations while avoiding the unnecessary network bandwidth, processing, and storage overhead that a higher frequency would entail.2
+Due to the incomplete assembly of the PCB, a mock data generator was implemented in the mock_generator/ module of the ESP32 firmware.2 This pragmatic decision allowed for the parallel development and complete testing of the entire cloud and frontend stack.1 The mock firmware connects to the specified WiFi network, synchronizes its internal clock with an NTP server to ensure accurate timestamping of all data, and then establishes a secure connection to the Mosquitto MQTT broker.2
+3.4.1. Focus Section: The Foundational Role of the MQTT Topic Structure in Multi-Tenancy
+A cornerstone of the platform's multi-tenant security model is established at this layer through the design of the MQTT topic structure. Instead of using a generic topic, the ESP32 firmware constructs a highly specific, hierarchical topic for each metric it publishes. The structure follows the pattern: /data/<ORGANIZATION_ID>/<MACHINE_NAME>/<group>/<metric>.1
+This design is powerful for several reasons. It embeds the tenant identifier (ORGANIZATION_ID) directly into the data stream's metadata, providing the first and most fundamental layer of data segregation. It also allows for extremely fine-grained data routing and filtering at the broker and consumer levels. For example, a backend service could subscribe specifically to /data/org-acme/motor-01/power/total_active_power to receive only that single metric for that specific machine, or use a wildcard like /data/org-acme/motor-01/# to receive all data for that machine. This topic structure is the foundational element upon which the entire multi-tenant architecture is built.1
+3.5. Layer 3 & 4: Cloud-Native Backend Infrastructure
+The entire backend, defined in the cloud-infra/ directory, is orchestrated using docker-compose.yml, which defines and links the suite of microservices: the Mosquitto MQTT broker, InfluxDB, MongoDB, the Node.js API server, the Node.js data consumer, and the Grafana visualization platform.2
+3.5.1. Data Ingestion Service (Node.js Consumer)
+This dedicated Node.js service, located in backend/Data-consumer/, is the entry point for all data into the cloud.2 It connects to the Mosquitto broker and subscribes to the wildcard topic
+/data/#, allowing it to receive messages for all organizations and machines.1 Upon receiving a message, it performs two key actions:
+Topic Parsing: It parses the MQTT topic string to extract the critical metadata: orgId, machineName, group, and metric.
+Data Persistence: It constructs a data Point for InfluxDB. Crucially, it uses the extracted orgId and machineName as tags and the metric's value as a field. This use of tagging is a best practice for time-series databases, as it creates an index on these metadata attributes, enabling highly efficient queries that filter or group data by organization or machine.1
+3.5.2. Application and API Service (Node.js/Express)
+This service, also part of the Data-consumer application, acts as the "brain" of the platform, handling business logic, user management, and exposing a secure REST API for the frontend.1 It connects to a MongoDB database, using Mongoose schemas defined in
+src/models/ to model the application's stateful data: User, Organization, and Machine documents.2
+A key component of this service is the liveBilanService.js. This module contains complex queries written in Flux, InfluxDB's native query language. These queries are executed directly against the time-series data to perform real-time analysis, calculating KPIs such as peak apparent power, average power factor, total consumption, and, most notably, the total energy cost based on a sophisticated, multi-tiered pricing model that reflects real-world utility tariffs.1 The
+emailService.js handles automated notifications for features like password resets and user access requests.2
+3.5.3. Security Framework: Authentication and Authorization
+The platform's security is built on two pillars: JWT-based authentication and a four-tiered RBAC system. The entire security pipeline is handled by files within the backend service.2 When a user logs in via the endpoint defined in
+routes/auth.js, the API generates a JSON Web Token (JWT) containing their userId, role, and orgId.44 This token must be included in the header of all subsequent API requests.
+A series of Express middleware functions in middleware/authMiddleware.js enforce security policies:
+The protect middleware validates the JWT's signature and expiration, ensuring the user is authenticated.
+Role-specific middleware (isAdmin, isSuperAdmin) checks the role claim within the token, restricting access to certain endpoints based on the user's permissions.
+Crucially, all database queries within the API are programmatically filtered by the orgId extracted from the JWT, ensuring that users can only ever access data belonging to their own organization. This server-side enforcement is the definitive gatekeeper for multi-tenant data isolation.2
+Table 3.1 provides a summary of key API endpoints and the roles authorized to access them, demonstrating the granularity of the RBAC implementation.
+Table 3.1: API Endpoints and Role-Based Access Control Policies
+Endpoint & Method
+Description
+Allowed Roles
+POST /api/auth/register
+User self-registration (defaults to Viewer role).
+Public
+POST /api/auth/login
+User login, returns a secure JWT.
+Public
+GET /api/users
+List all users within the requesting Admin's organization.
+Admin
+PUT /api/users/:id
+Update a user's role or details within the organization.
+Admin
+POST /api/organizations
+Create a new client organization and its initial Admin user.
+SuperAdmin
+GET /api/machines
+List all machines assigned to the user's organization.
+Admin, Operator, Viewer
+POST /api/live-bilan
+Execute a live power analysis report for the organization.
+Admin, Operator
+
+3.6. Layer 5: Frontend and Multi-Tenant Data Visualization
+The user interface is a modern single-page application (SPA) built with React and TypeScript, located in the frontend/my-energy-platform/ directory.2 It utilizes the React Context API for global state management, providing a centralized
+AuthContext that holds the user's authentication status, JWT, and profile information.2 This context is persisted in
+localStorage to maintain login sessions across browser refreshes. Client-side routing is managed by react-router-dom, which works in concert with the AuthContext to implement protected routes. This ensures that the UI itself is role-aware, preventing a Viewer-level user from even navigating to the URL for the administrative settings page, complementing the backend API's security.2
+(Visual Placement Recommendation: Insert a screenshot of the main user dashboard, showing the fleet overview. Label it "Figure 3.3: The Platform's Fleet Overview Dashboard.")
+3.6.1. Focus Section: Secure, Dynamic Visualization with Grafana
+A significant challenge in multi-tenant platforms is providing rich data visualizations while maintaining strict data isolation. This platform solves this challenge through a clever integration with Grafana, a leading open-source platform for analytics and monitoring.50 Instead of rebuilding complex charting components in React, the frontend dynamically embeds pre-built Grafana dashboard panels using iframes.1
+The security and multi-tenancy are enforced by the way the iframe URL is constructed. The React application dynamically inserts template variables into the URL based on the logged-in user's context from AuthContext, for example: &var-orgID=${user.orgId}&var-machine=${selectedMachine}.2 Grafana is configured to use these URL parameters to filter its own Flux queries against the InfluxDB data source. For instance, a query for a panel would contain the line
+|> filter(fn: (r) => r.org_id == "${orgID}") in addition to other filters.2 This effectively delegates the data filtering to Grafana, ensuring that the visualizations rendered for a user from one organization will only ever contain data tagged with their specific
+orgId. This completes the end-to-end chain of multi-tenant data isolation, extending it all the way to the final pixel rendered in the user's browser.1
+
+3.7. User Interaction and Operational Workflow (gemini)
+The platform is designed not just as a data pipeline but as an interactive SaaS solution with a clearly defined workflow for onboarding new clients and managing user access. This workflow demonstrates the practical application of the multi-tenancy and RBAC features.
+The process begins with client onboarding. A prospective client visits the platform's public-facing website and uses a "Request Access" form to submit their contact information. This action triggers the emailService on the backend, which sends an automated notification to the platform owner (the SuperAdmin). Following this, the platform owner engages in an offline consultation with the client to determine their specific needs, such as the number of machines to be monitored and their designated names.
+Once the requirements are gathered, the SuperAdmin logs into their dedicated administrative portal. From here, they can create a new, isolated tenant environment. This involves creating a new Organization document in MongoDB, which generates a unique orgId. The SuperAdmin then creates an initial Admin user account for the new client and assigns the specified machines to the newly created organization. To facilitate the physical deployment, the SuperAdmin can download a CSV file containing the machine configurations. This file is then provided to a provisioning team, who use it to flash the firmware on the ESP32 gateways. A templated firmware structure allows for the easy configuration of machine names, orgId, and client-specific WiFi credentials for each device.
+With the organization and devices configured, the client's designated Admin can log in to the platform. The Admin has full control over their organization's user base and can create sub-accounts, assigning them either the Operator or Viewer role based on their responsibilities. The Admin also has access to advanced analytical tools, such as the "Live Bilan Analyzer," and can export key reports, like total consumption data, as CSV files for offline analysis.
+The day-to-day user experience is tailored to the user's role. All users can interact with the dashboards using a time-range selector to analyze data over specific periods. However, their access to features is restricted by the RBAC system:
+A Viewer has read-only access and can only see the fleet overview and machine-specific detail pages.
+An Operator has the same viewing permissions but can also access and interact with the analytical tools, such as the live bilan analyzer.
+To enhance the user experience, the platform includes personalization features, such as a theme selector. A user's theme preference is saved in their profile in the database, ensuring a consistent experience across login sessions. Finally, standard utility features like a "Forgot Password" mechanism are fully implemented; this workflow uses the emailService to send a secure link to the user, allowing them to reset their password."
+
+And my chapter 4 like this "Chapter 4: Iterative Development of the Cursen Energy Platform
+This chapter documents the methodical, iterative development process of the Cursen Energy Platform. Each iteration follows a structured problem-solving approach: investigating a core challenge, designing a technical solution (treatment), validating the design, implementing it, and evaluating the outcome. This granular breakdown provides a transparent account of the engineering decisions, troubleshooting efforts, and architectural evolution from bare-metal firmware to a cloud-native application.
+4.1 Iteration 0: Foundational Research and Hardware Familiarization
+4.1.1 Problem Investigation
+The project's inception required addressing a fundamental knowledge gap: understanding the intricate hardware and the domain of three-phase power monitoring. The primary challenge was to move from a theoretical project specification to a practical, hands-on understanding of the custom PCB, its components (STM32, ESP32, STPM34), and the underlying principles of electrical engineering data acquisition. The core problem was a lack of familiarity with the specific datasheets, communication protocols (SPI, UART), and the development environments (IAR Workbench, ESP-IDF) required to make the hardware functional.
+4.1.2 Treatment Design
+The treatment was a structured research and discovery phase. The plan was to deconstruct the problem into manageable parts:
+Hardware Analysis: Physically trace the connections on the PCB to understand how the STM32 MCU connects to the two STPM34 metrology ICs via SPI and to the ESP32 gateway via UART.
+Datasheet Deep Dive: Systematically study the datasheets for the key components:
+STPM34: Focus on the register map, understanding the addresses for voltage, current, power, and energy. Identify the SPI communication protocol requirements (clock speed, data frame format).
+STM32G431: Identify the specific GPIO pins assigned to the SPI2 and USART2 peripherals. Understand the clocking system and how to enable peripherals using the HAL (Hardware Abstraction Layer).
+Toolchain Setup: Install and configure the necessary development environments: IAR Workbench for the STM32 and the ESP-IDF with a suitable IDE (like VS Code with the Espressif extension) for the ESP32. Establish a reliable method for flashing firmware to each chip using the ST-Link and a dedicated flasher board.
+4.1.3 Treatment Validation
+Validation was achieved through a series of "blinky" tests and simple communication checks.
+STM32: A basic program was written to toggle an onboard LED. Successfully flashing this program and observing the blinking LED validated that the IAR Workbench toolchain, ST-Link flasher, and basic MCU clock configuration were all working correctly.
+ESP32: A similar "blinky" test was performed to validate the ESP-IDF toolchain and flashing process.
+Conceptual Validation: The register addresses and SPI commands identified in the STPM34 datasheet were cross-referenced with ST's application notes to ensure a correct interpretation before writing any driver code.
+4.1.4 Treatment Implementation
+With the toolchains validated, the foundational knowledge was put into practice. The STM32CubeMX graphical configuration tool was used to generate the initial project structure for the STM32. This involved mapping the physical pins identified in the hardware analysis to their logical functions (e.g., PB13 to SPI2_SCK, PA2 to USART2_TX). The initial HAL code, including the critical low-level initializations in stm32g4xx_hal_msp.c, was generated and reviewed. This provided a stable, vendor-supported code base to build upon.
+4.1.5 Implementation Evaluation
+This initial iteration was successful. At its conclusion, a stable development and flashing workflow was established for both microcontrollers. There was a clear and documented mapping between the physical hardware and the software configuration. The team possessed a working knowledge of the critical STPM34 registers and the communication protocols required, setting a solid foundation for the next, more complex iteration of firmware development.
+4.2 Iteration 1: Bare-Metal Firmware and Data Acquisition
+4.2.1 Problem Investigation
+The central challenge of this iteration was to establish reliable communication between the STM32 MCU and the two STPM34 energy metrology ICs via the SPI protocol. The goal was to read the raw 32-bit electrical parameter registers from both chips and process this data into a structured, meaningful format within the MCU's memory. This involved writing a hardware driver from scratch based on the datasheet specifications.
+4.2.2 Treatment Design
+The solution was designed as a layered firmware architecture:
+Low-Level Driver (stpm34_driver.c): A dedicated C module would be created to handle the raw SPI transactions. It would contain functions like STPM34_Read_Register(address) and STPM34_Write_Register(address, value). This isolates the hardware-specific communication logic.
+Data Abstraction Layer (system_metrics.c): A higher-level module would use the driver to read all necessary registers for all three phases (Phase A/B from Chip 1, Phase C from Chip 2). It would be responsible for converting the raw integer values into physically meaningful units (Volts, Amps, Watts) using calibration factors.
+Data Aggregation: A central C struct (ThreePhaseMetrics_t) would be defined to hold all processed data in an organized manner, serving as the single source of truth for a complete system measurement.
+Troubleshooting: A simple but effective debugging method was designed: if an SPI communication error was detected (e.g., no response from a chip), the onboard LED would flash in a specific Morse code pattern to provide immediate visual feedback on the hardware status.
+4.2.3 Treatment Validation
+Before full implementation, the SPI communication logic was validated using a logic analyzer. The analyzer was connected to the SPI pins (SCK, MISO, MOSI, CS) to visualize the data being sent and received. This allowed for verification that the clock signals were correct, the chip select was being asserted properly, and the data frames matched the format specified in the STPM34 datasheet. This step was crucial for debugging initial connection issues.
+4.2.4 Treatment Implementation
+The designed firmware modules were implemented. The stpm34_driver.c was written, carefully managing the chip select lines to address each of the two STPM34 ICs independently. The system_metrics.c module was then built on top of it, orchestrating the sequence of reads for over a dozen parameters per phase. A significant feature implemented here was the 64-bit energy accumulator. The code was designed to read the 32-bit energy register, calculate the delta from the previous read, and add this delta to a 64-bit variable to prevent data loss from register overflow over long periods.
+4.2.5 Implementation Evaluation
+The iteration was a success. Using the IAR Workbench debugger, it was possible to set a breakpoint after the data acquisition cycle, inspect the ThreePhaseMetrics_t struct in memory, and see plausible, non-zero values for voltage, current, and power. The Morse code LED feedback proved invaluable during early stages when wiring issues were present. The platform was now successfully acquiring a comprehensive set of electrical data at its lowest level.
+4.3 Iteration 2: Gateway Firmware and Mock Data Pipeline
+4.3.1 Problem Investigation
+The next critical step was to transmit the structured data from the STM32 to the ESP32 gateway via UART and then have the ESP32 publish this data to the cloud. However, this presented two major challenges: 1) The physical hardware for the final PCB was not yet fully assembled, making robust STM32-to-ESP32 UART communication difficult to test and debug. 2) The entire cloud infrastructure did not yet exist. Being blocked by either of these dependencies would halt all development progress.
+4.3.2 Treatment Design
+A strategic decision was made to decouple the gateway development from the hardware dependency.
+UART Protocol Definition: A JSON-based protocol was defined for the UART communication. The STM32 would serialize the ThreePhaseMetrics_t struct into a JSON string, wrap it with start/end markers, and send it over UART.
+Mock Data Generator: To overcome the hardware dependency, the primary treatment was to create a mock data generator directly within the ESP32 firmware. This mock generator would create a cJSON object that exactly mirrored the structure of the real data from the STM32. This would allow the entire cloud-facing logic (MQTT, WiFi) to be developed and tested independently.
+ESP32 Initialization: The ESP32 firmware would be designed to initialize its core services: connect to a specified WiFi network and synchronize its internal clock with an NTP server to ensure all future data would have accurate timestamps.
+4.3.3 Treatment Validation
+The validation focused on the mock data and connectivity.
+Serial Monitoring: The ESP32 was programmed to print the generated JSON string to its serial monitor. This allowed for a visual check to ensure the JSON was well-formed and contained realistic data types and values.
+Connectivity Checks: The firmware included printf statements to log the status of the WiFi and NTP connections to the serial monitor, providing clear feedback on whether the ESP32 was successfully connecting to the network and getting a valid time.
+4.3.4 Treatment Implementation
+The ESP32 firmware was developed using the ESP-IDF. A FreeRTOS task was created specifically for the mock data generation and publishing logic. The cJSON library was used to dynamically build the JSON object. The WiFi and SNTP client libraries were configured with credentials and server information. A significant troubleshooting discovery was made here: the ESP32 was caught in a constant reset loop. This was diagnosed as a brownout detector issue, where the high power draw of the WiFi radio caused a voltage drop that triggered a safety reset. The solution was to disable the brownout detector in the configuration, which stabilized the hardware.
+4.3.5 Implementation Evaluation
+This iteration was a critical strategic success. By implementing the mock data generator, the project was effectively de-risked and parallelized. The cloud development team could now proceed with a reliable, well-defined data source, completely independent of the ongoing bare-metal firmware challenges. The ESP32 was successfully connecting to the internet and was ready to publish data, marking the completion of the "edge" portion of the development for the time being.
+4.4 Iteration 3: Cloud Ingestion and Data Persistence
+4.4.1 Problem Investigation
+With the ESP32 ready to send data, the challenge shifted to the cloud: how to receive, route, and store this high-frequency stream of JSON messages in a scalable and reliable way. The key problems were choosing the right communication protocol, setting up a message broker, and selecting a database optimized for time-series data. A significant and unexpected hurdle emerged: network firewall issues on the Windows development machine were blocking the necessary ports, preventing the ESP32 from connecting to the local broker.
+4.4.2 Treatment Design
+The treatment was to build a containerized data ingestion pipeline using Docker.
+Communication Protocol: MQTT was chosen as the protocol due to its lightweight nature and publish/subscribe model, which is ideal for IoT applications.
+Message Broker: Mosquitto, a popular open-source MQTT broker, was selected. It would be run in a Docker container.
+Data Consumer: A Node.js application would be created to act as the MQTT subscriber. It would listen to the MQTT topics, parse the incoming JSON, and write the data to a database.
+Database: InfluxDB was chosen as the persistence layer, as it is a purpose-built time-series database designed for exactly this type of high-throughput workload.
+Firewall Troubleshooting: After numerous failed attempts to configure Windows firewall rules, a pragmatic workaround was designed: run the Mosquitto broker within a lightweight Ubuntu VM on the same machine. The VM's simpler networking stack would bypass the complexities of the Windows firewall, allowing the ESP32 on the local network to connect.
+4.4.3 Treatment Validation
+Validation was performed step-by-step.
+MQTT Connection: An MQTT client tool (like MQTT Explorer) was used to connect to the Mosquitto broker running in the Ubuntu VM. This validated that the broker was running correctly and was accessible from the host machine.
+Node.js Consumer Logic: The Node.js consumer was run locally. Before adding the database logic, it was programmed to simply console.log() any message it received from the broker. The ESP32 was then configured to publish to the broker. Seeing the JSON message appear in the Node.js console output was the key validation step, confirming the entire pipeline from device to consumer was working.
+4.4.4 Treatment Implementation
+A docker-compose.yml file was created to define and link the Mosquitto, InfluxDB, and Node.js consumer services. The Node.js consumer was written to subscribe to the wildcard topic /data/#. A crucial design decision was made in how the data was structured in InfluxDB: the orgId and machineName from the MQTT topic were used as tags, and the individual metrics (e.g., voltage_a) were stored as fields. This use of tagging is a best practice that dramatically accelerates queries that filter by organization or machine. The workaround of running the Mosquitto broker on an Ubuntu VM was implemented and proved to be immediately effective.
+4.4.5 Implementation Evaluation
+This iteration successfully established the core data pipeline. Data was flowing from the ESP32, through the MQTT broker, and was being correctly parsed and stored in InfluxDB. The use of Docker provided a reproducible and scalable infrastructure. The decision to use tags in InfluxDB was a critical architectural choice that would enable the multi-tenancy features required later. The successful resolution of the firewall issue, though a workaround, was a testament to pragmatic problem-solving to maintain project velocity.
+4.5 Iteration 4: Backend API, Multi-Tenancy, and Frontend UI
+4.5.1 Problem Investigation
+With data being stored, the next challenge was to build an application layer that could serve this data to users in a secure and organized way. This required a backend API for business logic, a database for application state (users, organizations), a robust authentication and authorization system to enforce multi-tenancy, and a user interface to display the data.
+4.5.2 Treatment Design
+The design was a classic three-tier web application architecture, also containerized with Docker.
+Backend API: An Express.js server (Node.js) was designed to provide a REST API.
+Application Database: MongoDB was chosen to store application data like users, organizations, and machine configurations, as its flexible document model is well-suited for this type of data.
+Security Model: A Role-Based Access Control (RBAC) system was designed with four roles: SuperAdmin, Admin, Operator, and Viewer. Authentication would be handled using JSON Web Tokens (JWT). Multi-tenancy would be enforced at the API level by filtering all database queries by the orgId stored in the user's JWT.
+Frontend Application: A single-page application (SPA) would be built using React and TypeScript to provide a modern, responsive user experience.
+Data Visualization: Grafana was chosen for visualization. It would be embedded in the React frontend using iframes. The multi-tenancy would be extended to Grafana by passing the user's orgId as a template variable in the iframe URL, ensuring Grafana's queries were also filtered.
+4.5.3 Treatment Validation
+The security and data-filtering logic was the most critical part to validate.
+API Testing: API endpoints were tested using a tool like Postman. A test was created to log in as a user from "Organization A" and attempt to request data belonging to "Organization B". The test was successful if the API returned a 403 Forbidden or an empty data set, proving the data isolation was working.
+Frontend Prototyping: A simple prototype page was built in React to test the embedding of a Grafana panel. This validated that the iframe approach was technically feasible and that the template variables could be passed correctly.
+4.5.4 Treatment Implementation
+The full backend was built with Express.js, with Mongoose as the ODM for MongoDB. Middleware was written to protect routes, validate JWTs, and check user roles. The React frontend was built with Material-UI for components and React Router for navigation. A global AuthContext was implemented to manage user state. The dashboard pages were implemented to dynamically generate the Grafana iframe URLs based on the logged-in user's orgId and the selected machine.
+4.5.5 Implementation Evaluation
+This iteration successfully transformed the data pipeline into a fully-fledged, secure, multi-tenant SaaS platform. The RBAC and data isolation mechanisms were proven to be effective. The frontend provided a clean and functional interface for users to interact with their data. The platform was now feature-complete from an end-to-end data flow and user management perspective.
+4.6 Iteration 5: Vision for Predictive Maintenance
+4.6.1 Problem Investigation
+With a rich dataset of high-frequency electrical data now being collected, the final iteration shifted from implementation to strategic vision. The problem was no longer about building the platform, but about leveraging its data for advanced applications. The key question was: How can this electrical time-series data be used to predict mechanical failures in industrial equipment, such as a motor bearing failure?
+4.6.2 Treatment Design
+The treatment was to design a practical architectural framework for integrating a machine learning model.
+Use Case Definition: The specific use case would be predicting motor bearing failure using Electrical Signature Analysis (ESA). The hypothesis is that subtle changes in current, power factor, and harmonics can act as a proxy for mechanical health.
+Model Selection: An unsupervised anomaly detection model, such as an Isolation Forest, was chosen. This approach is ideal because it can be trained only on data from a "healthy" motor, and it learns to flag any deviations from that normal operating baseline. This avoids the need for a large dataset of failure examples, which is often difficult to obtain.
+Deployment Architecture: The trained model would be deployed as a separate microservice (the ml-module) using a lightweight Python framework like Flask or FastAPI, and containerized with Docker.
+Integration: The existing Node.js consumer would be modified. After writing data to InfluxDB, it would make an API call to the ml-module with the latest data. The ML model would return an anomaly score, and if it exceeded a threshold, the backend would trigger an alert (e.g., via email, WebSocket).
+4.6.3 Treatment Validation
+The validation for this phase is a proof-of-concept. A Jupyter Notebook would be used to query a sample of healthy motor data from InfluxDB. The data would be used to train an Isolation Forest model. Then, a small, manually altered dataset (simulating a fault by slightly increasing current and harmonics) would be fed to the trained model. The validation is successful if the model correctly assigns a high anomaly score to the simulated fault data.
+4.6.4 Treatment Implementation
+This phase remains a forward-looking plan. The implementation would involve training the model as described above, building the Flask API wrapper for it, and adding the API call logic to the Node.js consumer. The frontend would be updated to visualize these alerts, for example, by changing the color of a machine's status indicator from green to yellow or red, as originally envisioned.
+4.6.5 Implementation Evaluation
+The evaluation of this future iteration will be based on the model's real-world performance. Success would be measured by its ability to correctly identify anomalies that correlate with scheduled maintenance findings, and ultimately, its ability to provide alerts that precede an actual equipment failure, thus demonstrating tangible business value."
+
+shoould I blend them together or should I remove one or what to do exactly, is it redundant to have both or what's going on, and also give me the full outline, knowing that these are my chapter 1 and 2 "Chapter 1: Introduction 
+1.1. Project Context: The Industry 4.0 Imperative
+The advent of the Fourth Industrial Revolution, or Industry 4.0, has initiated a fundamental transformation in manufacturing and industrial operations. This paradigm shift is characterized by the integration of cyber-physical systems, the Internet of Things (IoT), and advanced data analytics to create smart, interconnected, and autonomous industrial environments.1 A cornerstone of this revolution is the ability to perform high-fidelity, real-time monitoring of industrial assets. This capability extends far beyond simple billing or energy auditing; it is a critical enabler for strategic objectives such as process optimization, enhancing Overall Equipment Effectiveness (OEE), and unlocking advanced analytical applications like predictive maintenance.1
+Monitoring three-phase industrial machinery, which forms the backbone of most manufacturing facilities, presents a unique set of engineering challenges. These systems generate a continuous stream of high-granularity time-series data that must be reliably captured and processed for real-time analytics.1 Furthermore, any modern monitoring solution must be architected for scalability to support a fleet of machines across multiple facilities and, for commercial viability, must be secure enough to operate in a multi-tenant environment where different client organizations share a common platform infrastructure.1 Legacy industrial control systems, such as traditional SCADA systems, often fall short in this regard. Their monolithic architectures typically lack the scalability, data accessibility, and interoperability required to integrate with modern cloud-native services and AI/ML workflows, creating data silos that hinder innovation.1 This project addresses these gaps by developing a modern Industrial IoT (IIoT) platform designed from the ground up to meet the demands of Industry 4.0.
+1.2. Purpose and Scope of the Study
+The primary purpose of this study is to design, develop, and validate a full-stack, secure, multi-tenant, and scalable IIoT platform for the real-time monitoring and analysis of three-phase electrical systems. The platform is delivered as a Software as a Service (SaaS) solution, intended to serve as a foundational data infrastructure for advanced industrial applications. This includes providing a cohesive and interactive user interface where data from different client organizations is strictly segregated, and establishing a framework for predictive maintenance that leverages electrical signatures to forecast equipment health.1
+The scope of the system encompasses the monitoring of a comprehensive set of per-phase electrical parameters, including RMS voltage and current, active, reactive, and apparent power, cumulative energy, power factor, and power quality metrics such as harmonics.1 The platform is architected to support multiple client organizations through a secure web portal and provides a detailed framework for the integration of a predictive maintenance machine learning model.
+1.3. Research Objectives
+To achieve the stated purpose, the research is guided by three principal objectives:
+Objective 1: Architect and Implement a Resilient Edge-to-Cloud Data Pipeline. This involves the complete design and implementation of the data flow, starting from physical sensors (STPM34 energy meter ICs) and bare-metal firmware (STM32), through a gateway device (ESP32) and MQTT broker, to a containerized cloud backend featuring specialized databases (InfluxDB, MongoDB), a REST API, and a user-facing frontend with integrated Grafana visualizations. The objective is to ensure the reliable ingestion of high-fidelity time-series data into a specialized database.1
+Objective 2: Engineer a Secure Multi-Tenant SaaS Platform with Role-Based Access Control (RBAC). This objective focuses on the end-to-end implementation of data isolation and granular user-level permissions. This is a critical feature for any commercially viable platform, ensuring that data from one client organization is logically and cryptographically segregated from all others at every layer of the system, from the edge device to the user interface.1
+Objective 3: Conduct a Feasibility Study and Develop an Architectural Framework for Predictive Maintenance. This objective aims to elevate the platform's capabilities from descriptive to prescriptive analytics. It involves investigating the viability of using the platform's collected electrical data for predictive maintenance and designing a practical, architecturally integrated workflow for training and deploying both supervised (classification) and unsupervised (prediction) machine learning models as a proof of concept.1
+1.4. Research Questions
+The following research questions were formulated to guide the investigation and structure the evaluation of the project's outcomes:
+RQ1: How can a layered IIoT architecture, from bare-metal firmware to a cloud-native microservices backend, be designed to ensure the scalable and reliable ingestion of high-fidelity, 5-second interval three-phase power data?
+Rationale: This question addresses the central engineering challenge of constructing the entire data pipeline. It probes the successful integration of a diverse technology stack and justifies the 5-second data sampling rate as an appropriate and efficient interval for industrial monitoring, where operational trends and anomalies evolve over seconds and minutes rather than microseconds.
+RQ2: What architectural patterns and security mechanisms are required to implement a robust multi-tenant SaaS platform, ensuring strict data isolation is enforced from the edge device's MQTT topic structure to the final user's Grafana visualization panel?
+Rationale: Multi-tenancy is a foundational principle of cloud computing but presents a well-documented and non-trivial security challenge, often cited as a barrier to cloud adoption for security-conscious enterprises.5 This question targets the project's most significant innovation by investigating the holistic, multi-layered approach required to achieve true data segregation, making it a "first-class citizen" throughout the entire data lifecycle.1
+RQ3: How can a cohesive and role-aware user experience be designed for a multi-tenant IIoT platform, providing both fleet-level overviews and machine-specific details while enforcing granular access controls?
+Rationale: This question addresses the critical user-facing aspects of the platform, which extend beyond the data pipeline. It focuses on the design of the React frontend, the implementation of a multi-tiered RBAC system within the UI, and the use of sophisticated, dynamically filtered Grafana queries to deliver actionable, role-specific insights to different stakeholders within a tenant organization.2
+RQ4: How can the platform's electrical time-series data be leveraged in a feasibility study to develop a practical architectural framework for integrating predictive maintenance models, and what are the hardware and software implications for future on-device deployment?
+Rationale: This question explores the project's most advanced analytical use case as a research extension. It focuses on the novel and cost-effective approach of using Electrical Signature Analysis (ESA) as a proxy for assessing mechanical health and explicitly probes the architectural changes—such as data serialization formats and the need for additional sensors—required to transition from an offline proof-of-concept to a fully deployed edge ML solution.
+1.5. Approach and Boundaries of the Study
+Approach: The project adheres to a Design Science Research (DSR) methodology. DSR is a research paradigm that focuses on the development and validation of prescriptive knowledge through the creation of innovative artifacts. This approach is characterized by the iterative design, implementation, and validation of a technical artifact—in this case, the IIoT platform—to solve a well-defined, practical problem in an industrial context. The DSR process involves a cycle of problem identification, solution design, artifact development, demonstration, and evaluation, which aligns perfectly with the engineering practices demonstrated in this project.
+
+Scope: ?
+Limitations & Delimitations: A key engineering hurdle encountered during development was that the custom-designed PCB was not fully assembled with all crucial components. This made it impossible to retrieve valid sensor readings, precluding the use of live data from the physical hardware. This challenge was professionally acknowledged and addressed through a pragmatic engineering decision: the development of a realistic data simulator within the ESP32 gateway firmware. This strategy allowed for the parallel development and rigorous testing of the entire cloud stack, preventing the hardware issue from becoming a project bottleneck and demonstrating a key engineering skill in risk mitigation.
+Additionally, while the predictive maintenance models are presented as a fully designed and architecturally integrated framework, they have not been trained on real-world failure data due to the inherent scarcity of such datasets—a common challenge in the field of predictive maintenance. The study is deliberately focused on the MQTT protocol for data ingestion and does not conduct a comparative analysis of alternatives such as CoAP or AMQP. The hardware implementation is specific to the STPM34 energy metering ICs and the STM32G4 microcontroller platform, and the results are evaluated within this defined hardware context.
+1.6. Contributions
+The primary contribution of this work is the design and end-to-end implementation of a containerized, multi-tenant IIoT SaaS platform that demonstrates a holistic and robust solution to data isolation in a shared cloud environment. This architecture serves as a blueprint for developing commercially viable and secure IIoT applications.
+Secondary contributions include:
+A firmware-level algorithm designed to prevent the 32-bit energy register overflow limitation inherent in the STPM34 metering IC. This solution employs a 64-bit software accumulator to ensure lossless, long-term energy tracking, a critical feature for industrial auditing and analysis.
+A detailed and practical architectural blueprint for integrating both supervised (for classification) and unsupervised (for prediction) machine learning models for predictive maintenance. This framework innovatively uses Electrical Signature Analysis (ESA) data as a proxy for mechanical health, offering a cost-effective alternative to traditional condition monitoring techniques.
+A comprehensive Role-Based Access Control (RBAC) system featuring four distinct user roles (SuperAdmin, Admin, Operator, and Viewer), with security policies rigorously enforced at both the backend API and the frontend user interface layers.
+A suite of sophisticated, multi-tenant Grafana dashboards powered by advanced Flux queries. These dashboards provide deep operational insights, including dynamic visualizations and a complex, tiered energy cost analysis that reflects real-world utility tariffs.
+1.7. Report Structure
+This report is organized into six chapters. Chapter 2 provides a review of the relevant literature and foundational concepts, including IIoT architectures, three-phase power principles, data ingestion protocols, and predictive maintenance. Chapter 3 presents a detailed description of the design and implementation of the platform's multi-layer architecture, from hardware to the frontend. Chapter 4 focuses on the predictive maintenance feasibility study, detailing the proposed machine learning framework. Chapter 5 offers a discussion of the key architectural decisions, engineering challenges, and the broader implications of the findings. Finally, Chapter 6 concludes the report by summarizing the achievements and outlining directions for future work.
+" "Chapter 2: Foundational Concepts and State-of-the-Art
+
+This chapter establishes the theoretical and technological foundations upon which the project is built. It reviews foundational concepts and the state-of-the-art in IIoT architectures, three-phase power systems, real-time data ingestion, and modern visualization techniques, thereby contextualizing the project's contributions and justifying its design decisions.
+
+The Industry 4.0 Context and IIoT Reference Architectures
+
+The Industrial Internet of Things (IIoT) represents a specialized subset of the broader IoT, tailored for mission-critical applications in sectors like manufacturing, energy, and logistics. Unlike consumer IoT, IIoT systems demand higher levels of reliability, security, availability, and low-latency performance to manage industrial assets and control processes safely and efficiently.1 The architecture of IIoT systems is typically conceptualized in layers to manage complexity, with this project's architecture aligning with modern, granular paradigms.1
+A leading framework for standardizing these architectures is the Industrial Internet Reference Architecture (IIRA), developed by the Industry IoT Consortium (IIC). The IIRA is not a prescriptive design but a high-level framework that provides a common vocabulary and set of concepts. It is organized around four key viewpoints (Business, Usage, Functional, Implementation) that ensure all stakeholder concerns are addressed. Central to the IIRA is the decomposition of an IIoT system into five functional domains 1:
+Control Domain: The realm of sensors, actuators, and real-time control loops that interact directly with the physical world.
+Operations Domain: Manages the provisioning, management, and maintenance of the systems in the control domain.
+Information Domain: Focuses on the gathering, processing, and analysis of data, transforming raw sensor readings into insights.
+Application Domain: Implements the application-specific logic that leverages the information to deliver business value.
+Business Domain: Encompasses the business-level functions, such as ERP integration and strategic decision-making, that are driven by the IIoT system.
+The architecture developed in this project serves as a concrete and practical implementation of the IIRA's principles. Mapping the system's layers to the IIRA's functional domains demonstrates a standards-informed engineering approach that elevates the project beyond a simple implementation. This mapping clarifies how each component contributes to the overall system's function, from low-level data acquisition to high-level business intelligence. Table 2.1 provides a direct mapping of this project's architecture to the IIRA functional domains, illustrating the alignment between the implemented system and industry best practices.1
+Table 2.1: Mapping of Project Architecture to the IIRA Functional Domains
+IIRA Functional Domain
+Project Implementation Layer(s) & Components
+Key Functions
+Control Domain
+Layer 0 (Hardware) & Layer 1 (STM32 Firmware)
+Sensing (STPM34), high-frequency data acquisition, low-level data processing (e.g., 64-bit energy accumulation), hardware interfacing (SPI).
+Operations Domain
+Layer 4 (Backend API) & Layer 5 (Frontend UI)
+System provisioning (SuperAdmin creating orgs/machines), user management (Admin managing users), system monitoring (dashboards), and administration via defined RBAC roles.
+Information Domain
+Layer 2 (ESP32), Layer 3 (Data Ingestion), InfluxDB & MongoDB
+Edge-to-cloud communication (MQTT), data ingestion and parsing (Node.js Consumer), time-series data storage and indexing (InfluxDB), application state management (MongoDB), high-performance querying (Flux).
+Application Domain
+Layer 4 (Backend API & Services)
+Core business logic, user authentication/authorization (JWT/RBAC), advanced data analysis (liveBilanService), automated notifications (emailService), and secure REST API exposure for clients.
+Business Domain
+Layer 5 (Frontend UI) & liveBilanService
+Data visualization (Grafana), interactive reporting, tiered cost analysis, and enabling business objectives like efficiency improvements and predictive maintenance.
+
+
+Principles of Three-Phase Electrical Power Systems
+
+The value of an industrial monitoring platform is predicated on the richness and relevance of the data it collects. To understand the significance of this project's capabilities, it is essential to first understand the fundamental electrical parameters being measured. This section provides a rigorous, source-backed analysis of three-phase power, establishing it as the bedrock of modern industry and the primary subject of this platform's monitoring capabilities.
+
+Generation and Rationale for Industrial Adoption
+
+Three-phase alternating current (AC) power is generated by an alternator that contains three separate windings, or coils, which are physically displaced from each other by 120 degrees around a stationary core known as the stator.2 As a magnet (the rotor) is rotated within these coils, its magnetic field cuts across the windings and induces three separate AC voltages. Because of the 120-degree physical separation of the coils, the resulting voltages are of equal magnitude and frequency but are out of phase with each other by one-third of a cycle, or 120 degrees.2 This polyphase system produces three distinct sinusoidal waveforms, ensuring that the total power delivered to a load is continuous and never drops to zero. This stands in stark contrast to a single-phase system, where the power waveform pulsates and passes through zero twice in every cycle.4
+This fundamental characteristic is a primary reason why three-phase power has become the global standard for electrical power generation, transmission, and distribution, and why it is nearly ubiquitous in industrial and commercial applications.2 The industrial adoption is driven by several critical technical and economic advantages over single-phase systems:
+Higher Power Density and Conductor Efficiency: For a given conductor size and voltage, a three-phase system can transmit approximately 1.73 times ($ \sqrt{3} $) more power than a single-phase system, while only requiring 1.5 times the amount of copper (three conductors versus two).3 This superior power density means that wiring for industrial plants can be smaller, lighter, and therefore more cost-effective to install and maintain.3
+Constant Power Delivery and Smoother Operation: As the sum of the instantaneous power across the three phases remains constant over time, the power delivery is steady and non-pulsating.4 This is a decisive advantage for powering large rotating machinery. In a three-phase motor, this constant electrical power translates directly into a steady, uniform mechanical torque. The absence of torque ripple results in significantly smoother and quieter operation, reducing mechanical vibrations and stress on the motor and the equipment it drives.5 This inherent stability contributes directly to the longevity and reliability of industrial assets, creating a causal link between the electrical system being monitored and the project's ultimate goal of predictive maintenance.
+Motor Efficiency and Simplicity: Three-phase induction motors are the workhorses of industry, powering a vast range of equipment from pumps and conveyors to compressors and heavy machinery.6 They are inherently more efficient, reliable, and simpler in construction than their single-phase counterparts. Because the rotating magnetic field is naturally produced by the phase-shifted currents, they are self-starting and do not require complex start windings, capacitors, or centrifugal switches that are common points of failure in single-phase motors.5
+The decision to focus the monitoring platform on three-phase systems is therefore not arbitrary; it is a direct response to the fundamental physics and economics that govern modern industrial operations.
+Table 2.2: Comparison of Power System Characteristics
+
+Metric
+Single-Phase System
+Three-Phase System
+Industrial Significance
+Power Delivery
+Pulsating (drops to zero)
+Constant and Steady
+Ensures smooth torque for motors, reducing vibration and mechanical wear.5
+Conductor Efficiency
+Requires larger conductors for the same power delivery.
+Transmits ~1.73x more power with only 1.5x the copper (3 vs 2 wires).3
+Reduces material costs, weight, and installation complexity for plant wiring.5
+Motor Design
+Requires complex start mechanisms (windings, capacitors).
+Self-starting, simpler, more robust, and more efficient design.5
+Lower maintenance, higher reliability, and better performance for industrial machinery.6
+
+
+The Power Triangle: Active, Reactive, and Apparent Power
+
+In any AC circuit, the relationship between voltage and current determines the nature of power delivery. The total power that must be supplied by the source is known as Apparent Power (S), which is the product of the root-mean-square (RMS) voltage and current. It is measured in units of Volt-Amperes (VA).11 According to the IEEE, apparent power is the vectorial sum of two distinct components: active power and reactive power.13
+Active Power (P), also referred to as real, true, or useful power, is the component of power that is converted into non-electrical forms of energy to perform useful work. This includes generating mechanical motion, heat, or light.12 In a purely resistive load, the voltage and current waveforms are in phase, and all of the apparent power is converted to active power. It is measured in Watts (W) and is calculated for a single-phase AC circuit as
+P=V×I×cosθ.11
+Reactive Power (Q) is the power that is stored and returned to the source by reactive components in the circuit, namely inductors and capacitors.11 This power does not perform useful work but is essential for creating the magnetic fields required for the operation of inductive loads (like motors and transformers) or the electric fields in capacitive loads.12 Reactive power circulates between the source and the load, placing an additional current burden on the electrical system. It is measured in Volt-Amperes Reactive (VAR) and is calculated as
+Q=V×I×sinθ.11
+The relationship between these three quantities is elegantly described by the Power Triangle, a right-angled triangle where Active Power (P) is the adjacent side, Reactive Power (Q) is the opposite side, and Apparent Power (S) is the hypotenuse.12 This geometric representation reflects their vector relationship, which is defined by the Pythagorean theorem:
+S2=P2+Q2.11
+
+Power Factor and Its Industrial Significance
+
+The Power Factor (PF) is a dimensionless quantity that represents the ratio of Active Power (P) to Apparent Power (S) in an AC circuit. It is mathematically defined as PF=P/S, which is equal to the cosine of the phase angle (θ) between the voltage and current waveforms ($ \cos\theta $).12 The power factor serves as a crucial measure of a circuit's efficiency in converting electrical energy into useful work. A PF of 1.0, or unity, signifies perfect efficiency, where the voltage and current are in phase, and all the power supplied is active power. Conversely, a power factor less than 1.0 indicates the presence of reactive power, with a lower value signifying a less efficient use of the supplied power.1
+Industrial facilities are typically dominated by inductive loads, such as motors and transformers, which inherently consume reactive power to generate their magnetic fields. This results in a "lagging" power factor, where the current waveform lags behind the voltage waveform.12 A low power factor is highly undesirable from both an operational and a financial perspective. To deliver a required amount of active power (
+P) to a load with a low power factor, the utility must supply a much larger apparent power (S), which necessitates a higher current (I) flowing through the distribution network.12 This increased current has several detrimental consequences:
+Increased Energy Losses: The higher current leads to significantly greater resistive losses (often called I2R losses) in transmission lines, transformers, and plant wiring, resulting in wasted energy that manifests as heat.5
+Utility Surcharges and Penalties: Because a low power factor reduces the effective capacity of their generation and distribution infrastructure, utility providers often impose financial penalties or surcharges on industrial customers who fail to maintain a power factor above a specified threshold (e.g., 0.9).1
+Increased Capital Costs: Electrical systems designed to serve loads with a low power factor must be oversized to handle the higher current. This requires larger-rated transformers, switchgear, and conductors, leading to increased capital expenditure.12
+Consequently, monitoring the power factor is not merely an academic exercise or a simple energy efficiency check; it is a critical financial and operational Key Performance Indicator (KPI). A consistently low or degrading power factor can signal opportunities for power factor correction (e.g., through the installation of capacitor banks) to reduce costs. Furthermore, a sudden or gradual change in a machine's power factor under a consistent load can be an early indicator of a developing internal fault, such as winding degradation, that alters its inductive properties. This elevates power factor from a simple efficiency metric to a valuable input feature for the predictive maintenance models detailed later in this report.
+
+Power Quality and Harmonic Distortion
+
+In an ideal power system, the voltage and current waveforms are perfect sinusoids at the fundamental frequency (e.g., 50 or 60 Hz). However, in real-world industrial environments, these waveforms are often distorted. This distortion is a key aspect of power quality, a term that encompasses various fluctuations in the electrical supply.16 One of the most pervasive and damaging forms of distortion is caused by
+harmonics.
+Harmonics are currents or voltages with frequencies that are integer multiples of the fundamental frequency.16 For example, in a 60 Hz system, the 3rd harmonic has a frequency of 180 Hz, and the 5th has a frequency of 300 Hz. These harmonics act as a form of electrical "pollution," superimposing themselves onto the fundamental waveform and distorting its shape.16
+The primary cause of harmonics in modern power systems is the proliferation of non-linear loads. Unlike linear loads (like simple resistors), which draw a sinusoidal current in response to a sinusoidal voltage, non-linear loads draw current in abrupt, non-sinusoidal pulses.16 Industrial facilities are rich sources of these loads, which include 1:
+Variable Frequency Drives (VFDs) and other AC/DC motor drives
+Rectifiers and inverters
+Switched-mode power supplies (found in computers, PLCs, and other electronic equipment)
+Electronic lighting ballasts and arc furnaces
+High levels of harmonic distortion can have severe and wide-ranging detrimental effects on the electrical system and the equipment connected to it 16:
+Equipment Overheating and Reduced Lifespan: Harmonic currents increase the total RMS current, leading to excessive heating in transformers, neutral conductors, motors, and cables, which can shorten their service life and lead to premature failure.1
+Malfunction of Sensitive Equipment: The distorted voltage waveform can interfere with the operation of sensitive electronic equipment. Devices that rely on detecting the voltage zero-crossing for timing can malfunction, leading to nuisance tripping of circuit breakers, instability in control systems, and incorrect readings on meters.1
+System Resonance: A particularly dangerous condition can occur when power factor correction capacitors are present in the system. The capacitance can form a resonant circuit with the system's inductance at a harmonic frequency. This resonance can dramatically amplify harmonic currents and voltages, leading to catastrophic failure of the capacitors or other equipment.16
+To quantify the overall level of waveform distortion, the metric Total Harmonic Distortion (THD) is used. THD is expressed as a percentage and represents the ratio of the sum of the powers of all harmonic components to the power of the fundamental frequency component.1 Prominent industry standards, most notably
+IEEE 519, "IEEE Recommended Practices and Requirements for Harmonic Control in Electric Power Systems," establish specific limits for both voltage THD (for which the utility is responsible) and current THD (for which the customer is responsible) at the point of common coupling. Continuous monitoring of THD is therefore essential for ensuring power quality, maintaining equipment health, and complying with industry standards.16
+
+Real-Time Data Ingestion: The Synergy of MQTT and Node.js
+
+The data ingestion pipeline is the circulatory system of any IIoT platform. The choice of protocol and backend technology directly impacts the platform's scalability, resilience, and real-time performance. This section moves beyond a simple comparison of protocols to analyze the specific architectural synergy between MQTT and the Node.js runtime, justifying why this combination is exceptionally well-suited for the demands of a high-throughput, multi-tenant IIoT application.
+
+MQTT as the De Facto IIoT Messaging Protocol
+
+Message Queuing Telemetry Transport (MQTT) is a lightweight, client-server messaging protocol designed for constrained devices and low-bandwidth, high-latency, or unreliable networks.23 It has become the de facto standard for IoT and IIoT messaging due to its efficiency and architectural elegance.1
+At its core, MQTT operates on a publish/subscribe (pub/sub) model.1 This model is fundamentally different from the request-response paradigm of protocols like HTTP. In the pub/sub model, communication is mediated by a central server known as a
+Broker. Clients, which can be edge devices or backend applications, connect to this broker. A client that sends a message is called a Publisher, and a client that receives a message is a Subscriber. Publishers send messages to the broker on specific channels called Topics, which are structured hierarchically (e.g., /data/org-acme/machine-01/power). Subscribers register their interest in one or more topics, and the broker is responsible for forwarding messages published on a topic to all clients subscribed to it.1
+This architecture provides a crucial benefit: decoupling. The data producer (the publisher) has no direct knowledge of the data consumers (the subscribers), and vice versa. They are only aware of the central broker. This separation of concerns is a strategic enabler for building scalable and extensible microservices architectures. New backend services—such as a real-time alerting engine, a long-term archival service, or a separate machine learning pipeline—can be added to the system simply by having them subscribe to the relevant data streams. This can be done without requiring any changes to the firmware of the edge devices producing the data, a critical requirement for any evolving IIoT platform.1
+Furthermore, MQTT defines three distinct Quality of Service (QoS) levels, which allow developers to specify the degree of reliability for message delivery. This feature enables a deliberate and necessary trade-off between performance overhead and delivery guarantees, allowing the system to be tailored to the criticality of different data types.1
+Table 2.3: MQTT Quality of Service (QoS) Levels
+
+QoS Level
+Name
+Delivery Guarantee
+Overhead
+Typical Use Case
+0
+At most once
+"Fire and forget." The message is sent without acknowledgment; loss is possible.1
+Lowest
+Non-critical, high-frequency sensor data where occasional loss is acceptable and maximum throughput is the priority.
+1
+At least once
+Guarantees the message will be delivered, but duplicates are possible if the acknowledgment is lost.1
+Medium
+Important telemetry or command-and-control messages where delivery is required, and the consuming application is designed to handle potential duplicates.
+2
+Exactly once
+A four-part handshake ensures the message is delivered precisely one time, with no loss or duplication.1
+Highest
+Critical financial transactions, billing data, or safety-critical commands where data integrity is paramount and any loss or duplication is unacceptable.
+
+
+Node.js for High-Throughput IoT Consumers
+
+While MQTT provides the protocol for efficient messaging, the performance of the data ingestion service depends heavily on the capabilities of the backend runtime environment that consumes these messages. Node.js, a JavaScript runtime environment, is exceptionally well-suited for this role due to its unique architectural design.25
+The core of Node.js's performance model is its event-driven, non-blocking I/O (Input/Output) architecture.25 Unlike traditional multi-threaded server models where each incoming connection is handled by a dedicated thread, Node.js operates on a single main thread that manages an
+event loop. When an application needs to perform an I/O-bound operation—such as waiting for a network packet from an MQTT connection or querying a database—it does not block the main thread. Instead, it submits the request to the underlying system kernel or an internal worker thread pool and provides a callback function to be executed upon completion.32 The event loop is then immediately free to process other events from its queue. Once the I/O operation is complete, the system places a corresponding event back into the queue. The event loop picks up this event and executes the associated callback function, thereby processing the result of the I/O operation.33
+This architecture is a perfect match for the workload of an IIoT data ingestion service. An IIoT platform must handle a very large number of simultaneous, persistent connections from edge devices. In most cases, these connections are idle, waiting for the next 5-second data packet to be sent. In a traditional multi-threaded model, each of these thousands of idle connections would consume a dedicated thread, quickly exhausting server memory and CPU resources. In the Node.js model, a single thread can efficiently manage all of these connections because it only performs computational work when an event—a new MQTT message arriving—actually occurs. This makes Node.js highly resource-efficient and allows it to achieve massive scalability with a much smaller hardware footprint, a critical advantage for building cost-effective, high-throughput systems.30
+
+An Event-Driven Architectural Pattern
+
+The combination of MQTT and Node.js is not merely a selection of two popular technologies; it is a powerful, synergistic pairing that forms the basis of a modern event-driven architecture (EDA).28 In this pattern, MQTT serves as the
+event bus or message broker, providing the infrastructure for asynchronous communication and decoupling the various components of the system.28 The Node.js data consumer service acts as a specialized
+event consumer, built on a runtime environment that is natively designed to handle asynchronous event streams with high performance and efficiency.33
+Adopting this EDA pattern provides the platform with several key architectural benefits that are essential for a commercial-grade IIoT service:
+Scalability: The decoupled nature of the architecture allows individual components to be scaled independently. If the data ingestion rate increases, new instances of the Node.js consumer service can be deployed to process events in parallel from the MQTT broker, allowing the ingestion layer to scale horizontally to meet demand.28
+Resilience and Fault Tolerance: The loose coupling improves the system's resilience. If a consumer service experiences a failure and goes offline, the MQTT broker can buffer messages (depending on its configuration and the QoS level used), preventing data loss until the service is restored. The producer devices on the edge are completely unaffected by the state of the consumer services, allowing them to continue operating and publishing data without interruption.28
+Flexibility and Extensibility: As previously noted, the architecture is inherently extensible. New microservices can be developed and deployed to subscribe to the existing data streams, adding new features and capabilities to the platform—such as real-time anomaly detection, billing calculations, or integration with third-party systems—without requiring any changes to the core data ingestion pipeline or the edge device firmware.1
+The selection of Node.js for the MQTT consumer is a strategic architectural decision that directly enables the commercial viability of the platform. The non-blocking I/O model's low resource footprint per connection is the key technical mechanism that allows a single server instance to handle a massive number of concurrent devices. This is fundamental to the business model of a multi-tenant SaaS platform, which relies on achieving economies of scale by serving many customers on a shared infrastructure. By minimizing the infrastructure cost per connected device, the Node.js architecture allows the platform to scale to a large number of tenants in a cost-effective manner, a critical requirement for a commercially successful service.
+
+Data Storage Paradigms for IIoT
+
+The unique characteristics of IIoT data—a relentless, time-ordered stream—demand specialized storage solutions. While traditional relational databases (RDBMS) like MySQL or PostgreSQL excel at transactional data with complex relationships, they are often inefficient for handling the high-volume, high-velocity write loads and time-based queries typical of IoT workloads.1
+This has led to the rise of Time-Series Databases (TSDBs) like InfluxDB. TSDBs are architected from the ground up for time-stamped data. Their data model typically consists of 1:
+Measurement: A logical container for time-series data, analogous to a table in an RDBMS.
+Fields: The actual data values being measured (e.g., voltage, current).
+Tags: Key-value pairs of metadata that describe the data (e.g., organization_id, machine_name).
+The distinction between tags and fields is crucial for performance: tags are indexed, and queries that filter or group by tags are exceptionally fast. This architectural feature of TSDBs directly justifies the design decision in this project to store org_id and machine_name as tags. This is the primary technical mechanism that enables performant data isolation and retrieval for a specific tenant or machine. Attempting to filter a massive dataset by a non-indexed column in a traditional RDBMS would result in significant performance degradation, which is unacceptable for a real-time monitoring platform.1
+For non-time-series data, such as application state (user profiles, organization metadata, machine configurations), a document database like MongoDB is more suitable. Its flexible, schema-less nature is ideal for storing the structured but varied data that defines the application's entities.1 The use of both InfluxDB and MongoDB represents a
+polyglot persistence strategy, a modern architectural pattern where different data storage technologies are chosen based on the specific needs of the data they are storing.1
+
+Security and Multi-Tenancy in Cloud-Native Platforms
+
+Multi-tenancy is a foundational principle of cloud computing and the SaaS model, allowing a single instance of a software application to serve multiple tenants (customers), thereby maximizing resource utilization and achieving economies of scale.1 While the concept is simple, its implementation, particularly in modern cloud-native and containerized environments, is fraught with security challenges. The primary concern is ensuring strict and verifiable data isolation between tenants, as any breach of confidentiality could have severe legal and commercial consequences.1
+Research indicates that popular container orchestration platforms do not provide strong, out-of-the-box guarantees for secure multi-tenancy. Achieving robust isolation often requires complex configurations of network policies, security policies, and namespaces, and is frequently described as a significant challenge for platform architects.1 The literature consistently identifies multi-tenancy as a major security issue that can be a barrier to cloud adoption for security-conscious enterprises. This body of research effectively frames this project's end-to-end multi-tenancy architecture as a significant and non-trivial contribution.1
+
+Modern IIoT Visualization: A Hybrid Approach with React and Grafana
+
+While data ingestion and storage are critical, the value of an IIoT platform is ultimately delivered to the user through its visualization and interaction layer. This section explores the state-of-the-art approach for building flexible, powerful, and multi-tenant IIoT dashboards by combining the strengths of a dedicated visualization platform like Grafana with a modern frontend framework like React.
+
+The Role of Grafana in Industrial Monitoring
+
+Grafana has emerged as the de facto open-source standard for data visualization and analytics in technical domains, with particularly strong adoption in industrial automation and IIoT.39 Its widespread use in industrial settings, from factory floors to executive boardrooms, is driven by several key advantages over traditional and proprietary solutions 39:
+Data Source Agnosticism and Centralization: A core tenet of Grafana's design is its "single-pane-of-glass" philosophy. It features a pluggable architecture that allows it to connect to a vast and diverse array of data sources, including time-series databases like InfluxDB and Prometheus, relational databases, and cloud monitoring services.39 This enables users to unify and visualize data from disparate operational technology (OT) and information technology (IT) systems into a single, cohesive dashboard without the need for complex and costly data warehousing projects.39
+Rich and Customizable Visualization Capabilities: Grafana provides a comprehensive suite of pre-built visualization panels, including time-series graphs, gauges, bar charts, heatmaps, and tables, all of which are highly customizable.41 Its drag-and-drop interface and powerful query editor empower users to build dynamic, interactive dashboards tailored to specific monitoring needs, from tracking Overall Equipment Effectiveness (OEE) to analyzing energy consumption patterns.39
+Cost-Effectiveness and Community Support: As a powerful open-source platform, Grafana offers enterprise-grade visualization capabilities at a fraction of the cost associated with proprietary industrial Human Machine Interface (HMI) or SCADA software.40 Furthermore, it is supported by a large and active global community that contributes plugins, dashboards, and extensive public knowledge, lowering the barrier to entry and making it easier for organizations to adopt and innovate.40
+
+Architectural Pattern: Embedding Grafana in a React Application
+
+A common and powerful architectural pattern for building custom IIoT frontends is to embed Grafana panels or entire dashboards into a bespoke web application—in this project's case, a single-page application built with React—using standard HTML <iframe> elements.43 This hybrid approach represents a strategic engineering trade-off that balances development speed, functionality, and user experience.
+The primary advantage of this pattern is the dramatic acceleration of development. Building high-quality, interactive, and performant time-series charting components from scratch in React is a complex and time-consuming engineering task, often requiring deep expertise in specialized libraries like D3.js or Recharts.48 By embedding Grafana, the project effectively leverages a mature, feature-rich, and highly optimized visualization engine, avoiding the need to "reinvent the wheel" and allowing development efforts to focus on the platform's unique business logic and features.41 This approach also decouples dashboard design from application code, enabling operational staff or data analysts to create or modify visualizations without requiring a new software release cycle.
+The trade-offs include a user experience that can feel less seamlessly integrated than a fully native React implementation, as the <iframe> creates a distinct browser context.46 Additionally, implementing deep, bidirectional communication between the host React application and the embedded Grafana content can be complex.46 However, for the purposes of this platform, where the primary goal is to provide powerful, secure, and role-aware data visualization, the benefits of rapid development and leveraging a best-in-class, purpose-built tool far outweigh these considerations, making the embedding pattern the optimal architectural choice.
+
+Enforcing Multi-Tenancy and Dynamic Context in Visualization
+
+A critical challenge in any multi-tenant system is ensuring that the visualization layer rigorously adheres to data isolation policies. A user from one organization must be technically prevented from viewing or accessing data belonging to another. The hybrid React and Grafana architecture solves this challenge through a clever and secure mechanism of dynamic URL parameterization.
+In this pattern, the React application, as the primary user-facing interface, is responsible for managing the authenticated user's session and context. After a user logs in, the React application securely holds their identity information, including their unique organization ID, which is typically decoded from a JSON Web Token (JWT).1 When a user navigates to a dashboard view, the React component does not use a static
+<iframe> source URL. Instead, it dynamically constructs the URL on the fly, programmatically inserting the user's tenant-specific identifiers as query parameters. This is achieved using Grafana's built-in support for template variables, which can be populated via the URL. The resulting URL would follow a pattern such as: .../d/dashboard-uid/my-dashboard?orgId=1&var-organization=${user.orgId}.1
+Grafana is configured to recognize these var- prefixed parameters and use their values to populate the dashboard's template variables. These variables are then used directly within the data source queries for each panel. For example, a Flux query against InfluxDB would contain a filter condition like |> filter(fn: (r) => r.org_id == "${organization}"), where organization is the template variable populated from the URL.1
+This technique ensures that the query sent from Grafana to the database is already scoped to the correct tenant's data, enforcing isolation at the data retrieval layer. This completes the end-to-end chain of multi-tenant security, extending the segregation that begins at the MQTT topic structure all the way to the final pixel rendered in the user's browser. It represents a robust, secure, and scalable solution for delivering powerful, multi-tenant visualizations without compromising data confidentiality. This architecture is an example of pragmatic engineering, maximizing delivered value by strategically integrating best-of-breed open-source components rather than building every feature from the ground up. The true innovation lies not in the charts themselves, but in the secure and scalable multi-tenant framework that delivers them.
+
+Predictive Maintenance using Electrical Signature Analysis (ESA)
+
+Predictive Maintenance (PdM) represents the most advanced stage in the evolution of industrial maintenance strategies, progressing from reactive (fix when broken) and preventive (fix on a schedule) approaches.1 PdM aims to perform maintenance only when data-driven analysis indicates that a failure is imminent, thereby optimizing the trade-off between the costs of unplanned failure and unnecessary maintenance.1
+A significant portion of the literature on PdM for industrial motors focuses on using data from specialized sensors, such as vibration accelerometers, to detect mechanical faults. While effective, this approach requires installing and maintaining additional sensors on each asset, which can be costly and complex.1 An alternative and more cost-effective approach is
+Electrical Signature Analysis (ESA), which uses the motor's own voltage and current signals as a source of diagnostic information.1 Subtle mechanical changes that occur as a component begins to degrade—such as increased friction from bearing wear—will manifest as detectable changes in the motor's electrical signature, such as increased current draw or new harmonic frequencies.1
+A persistent challenge across all data-driven PdM approaches is the scarcity of labeled failure data. In a real industrial setting, catastrophic failures are rare events, making it impractical to train traditional supervised classification models.1 This challenge provides a strong justification for this project's proposed PdM framework, which is based on
+unsupervised anomaly detection. Instead of requiring data from failures, an unsupervised model is trained exclusively on the abundant data from the motor's normal operation. It learns the intricate patterns of what "healthy" looks like and can then flag any significant deviation from this learned baseline as a potential anomaly and precursor to failure.1
+" and the chapter dedicated to explaining this which is not allowed to be removed "3 METHODOLOGY 29
+3.1 Design Science Research Methodology . . . . . . . . . . . . . . . . . . . . . . . . . . . . 29
+3.1.1 Design Science Research as a Framework . . . . . . . . . . . . . . . . . . . . . . . 29
+3.1.2 Design Science Research Regulative Cycle . . . . . . . . . . . . . . . . . . . . . . 30
+3.2 Technologies . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 32
+3.3 Research Materials . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 32" is still in development, what do you think I should do

@@ -1,0 +1,387 @@
+Real-Time system Overview:
+---------------------------------------------------------------------------------------------
+1) Phase voltage Balance: 
+
+import "system"
+import "date"
+
+timeout = 5m
+
+from(bucket: "3-phase-data")
+  |> range(start: v.timeRangeStart, stop: v.timeRangeStop)
+  |> filter(fn: (r) => r._measurement == "power_metrics")
+  
+  // <-- ADD THIS LINE to filter by the selected machine
+  |> filter(fn: (r) => r.machine_name == "${machine}")
+  
+  // Change to "current" for the other chart
+  |> filter(fn: (r) => r._field == "voltage")
+  |> filter(fn: (r) => r.group == "phaseA" or r.group == "phaseB" or r.group == "phaseC")
+  |> last()
+  // Smarter freshness check
+  |> filter(fn: (r) =>
+      (system.time() > date.add(d: timeout, to: v.timeRangeStop)) or
+      (system.time() < date.add(d: timeout, to: r._time))
+    )
+  |> map(fn: (r) => ({ r with _field: r.group }))
+---------------------------------------------------------------------------------------------
+2) Phase Current Balance:
+
+import "system"
+import "date"
+timeout = 5m
+from(bucket: "3-phase-data")
+  |> range(start: v.timeRangeStart, stop: v.timeRangeStop)
+  |> filter(fn: (r) => r._measurement == "power_metrics")
+  |> filter(fn: (r) => r.machine_name == "${machine}")
+  |> filter(fn: (r) => r._field == "current")
+  |> filter(fn: (r) => r.group == "phaseA" or r.group == "phaseB" or r.group == "phaseC")
+  |> last()
+  |> filter(fn: (r) => (system.time() > date.add(d: timeout, to: v.timeRangeStop)) or (system.time() < date.add(d: timeout, to: r._time)))
+  |> map(fn: (r) => ({ r with _field: r.group }))
+-------------------------------------------------------------------------------------------
+3) Total Power Factor:
+
+import "system"
+import "date"
+
+// Data must be newer than this to be displayed in live views
+timeout = 5m
+
+from(bucket: "3-phase-data")
+  |> range(start: v.timeRangeStart, stop: v.timeRangeStop)
+  |> filter(fn: (r) => r._measurement == "power_metrics")
+  // Use the pre-calculated field
+  |> filter(fn: (r) => r.group == "totals" and r._field == "total_power_factor")
+  |> last()
+  // Add the smarter freshness check
+  |> filter(fn: (r) =>
+      (system.time() > date.add(d: timeout, to: v.timeRangeStop)) or
+      (system.time() < date.add(d: timeout, to: r._time))
+    )
+----------------------------------------------------------------------------------------
+
+4) Energy Today:
+
+// --- Query for kWh consumed for the selected machine ---
+
+from(bucket: "3-phase-data")
+  // Use the time range selected in Grafana
+  |> range(start: v.timeRangeStart, stop: v.timeRangeStop)
+  |> filter(fn: (r) => r._measurement == "power_metrics")
+  |> filter(fn: (r) => r.group == "energy" and r._field == "active_energy")
+  
+  // <-- ADDED: This line filters for only the selected machine
+  |> filter(fn: (r) => r.machine_name == "${machine}")
+
+  // Calculate the difference between the first and last values in the time range
+  |> spread()
+
+  // Convert the result from Wh to kWh
+  |> map(fn: (r) => ({ r with _value: r._value / 1000.0 }))
+-------------------------------------------------------------------------------------
+5) Total Active Power:
+
+import "system"
+import "date"
+
+// Data must be newer than this to be displayed in live views
+timeout = 5m
+
+from(bucket: "3-phase-data")
+  |> range(start: v.timeRangeStart, stop: v.timeRangeStop)
+  |> filter(fn: (r) => r._measurement == "power_metrics")
+  |> filter(fn: (r) => r.group == "totals" and r._field == "total_active_power")
+  |> last()
+  // This is the new, smarter freshness check
+  |> filter(fn: (r) =>
+      (system.time() > date.add(d: timeout, to: v.timeRangeStop)) or
+      (system.time() < date.add(d: timeout, to: r._time))
+    )
+-----------------------------------------------------------------------------------
+-----------------------------------------------------------------------------------
+
+Power Quality Analysis:
+-----------------------------------------------------------------------------------
+1) Phase angle:
+
+// --- Query for the phase angle of each phase ---
+
+from(bucket: "3-phase-data")
+  |> range(start: v.timeRangeStart, stop: v.timeRangeStop)
+  |> filter(fn: (r) => r._measurement == "power_metrics")
+
+  // Filter for the phase_angle field from all three phase groups
+  |> filter(fn: (r) => r._field == "phase_angle")
+  |> filter(fn: (r) => r.group == "phaseA" or r.group == "phaseB" or r.group == "phaseC")
+
+----------------------------------------------------------------------------------
+
+2) Frequency per Phase:
+
+import "system"
+import "date"
+timeout = 5m
+from(bucket: "3-phase-data")
+  |> range(start: v.timeRangeStart, stop: v.timeRangeStop)
+  |> filter(fn: (r) => r._measurement == "power_metrics")
+  |> filter(fn: (r) => r.machine_name == "${machine}")
+  |> filter(fn: (r) => r._field == "frequency")
+  |> last()
+  |> filter(fn: (r) => (system.time() > date.add(d: timeout, to: v.timeRangeStop)) or (system.time() < date.add(d: timeout, to: r._time)))
+  |> mean()
+
+---------------------------------------------------------------------------------
+
+3) Total Harmonic Power:
+
+// --- Get the pre-calculated Total Harmonic Power ---
+
+from(bucket: "3-phase-data")
+  |> range(start: v.timeRangeStart, stop: v.timeRangeStop)
+  |> filter(fn: (r) => r._measurement == "power_metrics")
+  |> filter(fn: (r) => r.group == "totals" and r._field == "total_harmonic_power")
+  |> last()
+
+--------------------------------------------------------------------------------
+--------------------------------------------------------------------------------
+
+Operational Insights
+--------------------------------------------------------------------------------
+
+1) Cost Today:
+
+import "timezone"
+import "date"
+
+// Set your local timezone for accurate daily aggregation.
+option location = timezone.location(name: "Africa/Tunis")
+
+// --- STEG Prices in Tunisian Dinar (TND) ---
+priceDay = 0.290
+priceSummerPeak = 0.417
+priceEveningPeak = 0.377
+priceNight = 0.222
+
+from(bucket: "3-phase-data")
+  
+  |> range(start: v.timeRangeStart, stop: v.timeRangeStop)
+  |> filter(fn: (r) => r._measurement == "power_metrics")
+  |> filter(fn: (r) => r.group == "energy" and r._field == "active_energy")
+  |> filter(fn: (r) => r.machine_name == "${machine}") // Use Grafana variable for machine selection
+
+  // 1. Group data into windows for each calendar day for the reset.
+  |> window(every: 1d)
+
+  // 2. Calculate the energy consumed between each point WITHIN each daily window.
+  |> difference(nonNegative: true)
+  
+  // 3. For each energy increment, calculate its specific cost based on the STEG schedule.
+  |> map(fn: (r) => {
+      month = date.month(t: r._time)
+      hour = date.hour(t: r._time)
+      
+      currentPrice = if month >= 6 and month <= 8 then // --- Summer Period (June-August) ---
+        if hour >= 8 and hour < 14 then // Morning Peak (08:30-13:30) - Rounded to nearest hour
+          priceSummerPeak
+        else if hour >= 19 and hour < 22 then // Evening Peak (19:00-22:00)
+          priceEveningPeak
+        else if (hour >= 6 and hour < 8) or (hour >= 14 and hour < 19) then // Day
+          priceDay
+        else // Night
+          priceNight
+      else // --- Winter Period (September-May) ---
+        if hour >= 18 and hour < 21 then // Evening Peak (18:00-21:00)
+          priceEveningPeak
+        else if hour >= 7 and hour < 18 then // Day (07:00-18:00)
+          priceDay
+        else // Night
+          priceNight
+
+      // Return the cost for this small segment of energy (in DNT)
+      return {_time: r._time, _value: (r._value / 1000.0) * currentPrice} // (Wh to kWh) * price
+  })
+
+  // 4. Calculate the running total of the COST for each day.
+  // The sum automatically restarts for each new daily window.
+  |> cumulativeSum()
+
+  // 5. Re-group all the daily tables back into a single stream for a continuous graph.
+  |> group()
+
+--------------------------------------------------------------------------------------
+
+2) Machine Runtime:
+
+// Get the threshold value from our dashboard variable
+threshold = float(v: "${machine_power_threshold}")
+
+from(bucket: "3-phase-data")
+  |> range(start: v.timeRangeStart, stop: v.timeRangeStop)
+  |> filter(fn: (r) => r._measurement == "power_metrics")
+  |> filter(fn: (r) => r.group == "totals" and r._field == "total_active_power")
+  |> map(fn: (r) => ({
+      _time: r._time,
+      _value: if r._value > threshold then 1 else 0
+    }))
+
+
+------------------------------------------------------------------------------------
+------------------------------------------------------------------------------------
+ Energy Consumption and Cost:
+------------------------------------------------------------------------------------
+
+1) Daily Energy Consumption:
+
+import "timezone"
+option location = timezone.location(name: "Africa/Tunis")
+
+from(bucket: "3-phase-data")
+  |> range(start: v.timeRangeStart, stop: v.timeRangeStop)
+  |> filter(fn: (r) => r._measurement == "power_metrics" and r.group == "energy")
+  |> filter(fn: (r) => r.machine_name == "${machine}")
+  |> filter(fn: (r) => r._field == "active_energy" or r._field == "reactive_energy")
+  |> aggregateWindow(every: 1d, fn: spread, createEmpty: false)
+  |> map(fn: (r) => ({ r with _value: r._value / 1000.0 }))
+  |> map(fn: (r) => ({
+      r with
+      _field:
+        if r._field == "active_energy" then
+          "Active Energy"
+        else
+          "Reactive Energy"
+    }))
+  |> group(columns: ["_field"])
+
+---------------------------------------------------------------------------------
+
+2) Load Profile Heatmap:
+
+import "date"
+import "timezone"
+
+// Set your local timezone for accurate day/hour calculations.
+option location = timezone.location(name: "Africa/Tunis")
+
+// Create a list of weekday names
+weekdays = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"]
+
+from(bucket: "3-phase-data")
+  |> range(start: v.timeRangeStart, stop: v.timeRangeStop)
+  |> filter(fn: (r) => r._measurement == "power_metrics")
+  |> filter(fn: (r) => r.group == "totals" and r._field == "total_active_power")
+  |> aggregateWindow(every: 1h, fn: mean, createEmpty: false)
+  // This is the updated part. We create both an 'x' and 'y' column.
+  |> map(fn: (r) => ({
+      _value: r._value,                      // The cell color value (power)
+      y: weekdays[date.weekDay(t: r._time)], // Y-axis: The day of the week
+      x: date.hour(t: r._time)               // X-axis: The hour of the day (0-23)
+    }))
+
+---------------------------------------------------------------------------------
+
+3) Energy Flow:
+
+// Get the total Active Energy consumed in the time range
+active = from(bucket: "3-phase-data")
+  |> range(start: v.timeRangeStart, stop: v.timeRangeStop)
+  |> filter(fn: (r) => r._measurement == "power_metrics" and r.group == "energy" and r._field == "active_energy")
+  |> filter(fn: (r) => r.machine_name == "${machine}")
+  |> spread()
+  |> map(fn: (r) => ({
+      source: "Total Consumption",
+      target: "Active Energy (Useful)",
+      value: r._value / 1000.0 // Convert to kWh
+  }))
+
+// Get the total Reactive Energy consumed in the time range
+reactive = from(bucket: "3-phase-data")
+  |> range(start: v.timeRangeStart, stop: v.timeRangeStop)
+  |> filter(fn: (r) => r._measurement == "power_metrics" and r.group == "energy" and r._field == "reactive_energy")
+  |> filter(fn: (r) => r.machine_name == "${machine}")
+  |> spread()
+  |> map(fn: (r) => ({
+      source: "Total Consumption",
+      target: "Reactive Energy (Wasted)",
+      value: r._value / 1000.0 // Convert to kVARh
+  }))
+
+// Combine the two streams into one table for the Sankey panel
+union(tables: [active, reactive])
+
+-----------------------------------------------------------------------------
+-----------------------------------------------------------------------------
+-----------------------------------------------------------------------------
+
+Energy Consumption Comparaison:
+
+from(bucket: "3-phase-data")
+  |> range(start: v.timeRangeStart, stop: v.timeRangeStop)
+  |> filter(fn: (r) => r._measurement == "power_metrics" and r.group == "energy" and r._field == "active_energy")
+
+  // This is the key step: Group the data by each unique machine
+  |> group(columns: ["machine_name"])
+
+  // Calculate the total consumption for each machine over the time range
+  |> spread()
+
+  // Convert from Wh to kWh for a more readable unit
+  |> map(fn: (r) => ({ r with _value: r._value / 1000.0 }))
+
+  // Ungroup to create a simple table for the bar chart
+  |> group()
+
+--------------------------------------------------------------------------
+
+Total cost:
+
+import "timezone"
+import "date"
+
+// Set your local timezone for accurate daily aggregation.
+option location = timezone.location(name: "Africa/Tunis")
+
+// --- STEG Prices in Tunisian Dinar (TND) ---
+priceDay = 0.290
+priceSummerPeak = 0.417
+priceEveningPeak = 0.377
+priceNight = 0.222
+
+from(bucket: "3-phase-data")
+  |> range(start: v.timeRangeStart, stop: v.timeRangeStop)
+  |> filter(fn: (r) => r._measurement == "power_metrics")
+  |> filter(fn: (r) => r.group == "energy" and r._field == "active_energy")
+  
+  // 1. Group by machine first to correctly calculate the difference for each one.
+  |> group(columns: ["machine_name"])
+  |> difference(nonNegative: true)
+  
+  // 2. Ungroup everything to create a single stream of all energy increments from all machines.
+  |> group()
+
+  // 3. Now, group this combined stream into daily windows for the reset.
+  |> window(every: 1d)
+
+  // 4. For each increment, calculate its specific cost based on the STEG schedule.
+  |> map(fn: (r) => {
+      month = date.month(t: r._time)
+      hour = date.hour(t: r._time)
+      
+      currentPrice = if month >= 6 and month <= 8 then // --- Summer Period ---
+        if hour >= 8 and hour < 14 then priceSummerPeak
+        else if hour >= 19 and hour < 22 then priceEveningPeak
+        else if (hour >= 6 and hour < 8) or (hour >= 14 and hour < 19) then priceDay
+        else priceNight
+      else // --- Winter Period ---
+        if hour >= 18 and hour < 21 then priceEveningPeak
+        else if hour >= 7 and hour < 18 then priceDay
+        else priceNight
+
+      return {_time: r._time, _value: (r._value / 1000.0) * currentPrice}
+  })
+
+  // 5. Calculate the running total of the COST for each day.
+  |> cumulativeSum()
+
+  // 6. Re-group all the daily tables back into a single stream for Grafana.
+  |> group()

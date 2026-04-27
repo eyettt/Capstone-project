@@ -1,0 +1,37 @@
+/* src/components/CollapsibleSection.css */
+.collapsible-section {
+  background-color: #2a2a2a;
+  border-radius: 8px;
+  margin-bottom: 1.5rem;
+  border: 1px solid #444;
+}
+
+.collapsible-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  width: 100%;
+  /* Make header smaller */
+  padding: 0.75rem 1.5rem; 
+  background-color: transparent;
+  border: none;
+  color: #e0e0e0;
+  cursor: pointer;
+  text-align: left;
+}
+
+.collapsible-header h3 {
+  margin: 0;
+  font-size: 1.1rem; /* Smaller font size */
+}
+
+.collapsible-icon {
+  font-size: 1.2rem; /* Smaller icon size */
+  font-weight: bold;
+}
+
+.collapsible-content {
+  padding: 1.5rem;
+  padding-top: 1rem;
+  border-top: 1px solid #444;
+}

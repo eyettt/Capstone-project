@@ -1,0 +1,17 @@
+system_stm32g4xx.pbi: \
+  C:\Users\eyett\OneDrive\Desktop\Capstone\ -\ eyet\STM32-Meter-2-Without-CubeMX-Config\STM32-Meter-2\Core\Src\system_stm32g4xx.c \
+  C:\Users\eyett\OneDrive\Desktop\Capstone\ -\ eyet\STM32-Meter-2-Without-CubeMX-Config\STM32-Meter-2\EWARM\..\Drivers\CMSIS\Device\ST\STM32G4xx\Include\stm32g4xx.h \
+  C:\Users\eyett\OneDrive\Desktop\Capstone\ -\ eyet\STM32-Meter-2-Without-CubeMX-Config\STM32-Meter-2\EWARM\..\Drivers\CMSIS\Device\ST\STM32G4xx\Include/stm32g431xx.h \
+  C:\Users\eyett\OneDrive\Desktop\Capstone\ -\ eyet\STM32-Meter-2-Without-CubeMX-Config\STM32-Meter-2\EWARM\..\Drivers\CMSIS\Core\Include\core_cm4.h \
+  C:\Program\ Files\ (x86)\IAR\ Systems\Embedded\ Workbench\ 8.3\arm\inc\c\stdint.h \
+  C:\Program\ Files\ (x86)\IAR\ Systems\Embedded\ Workbench\ 8.3\arm\inc\c\ycheck.h \
+  C:\Program\ Files\ (x86)\IAR\ Systems\Embedded\ Workbench\ 8.3\arm\inc\c\yvals.h \
+  C:\Program\ Files\ (x86)\IAR\ Systems\Embedded\ Workbench\ 8.3\arm\inc\c\DLib_Defaults.h \
+  C:\\Program\ Files\ (x86)\\IAR\ Systems\\Embedded\ Workbench\ 8.3\\arm\\inc\\c\\DLib_Config_Full.h \
+  C:\Program\ Files\ (x86)\IAR\ Systems\Embedded\ Workbench\ 8.3\arm\inc\c\DLib_Product.h \
+  C:\Users\eyett\OneDrive\Desktop\Capstone\ -\ eyet\STM32-Meter-2-Without-CubeMX-Config\STM32-Meter-2\EWARM\..\Drivers\CMSIS\Core\Include/cmsis_version.h \
+  C:\Users\eyett\OneDrive\Desktop\Capstone\ -\ eyet\STM32-Meter-2-Without-CubeMX-Config\STM32-Meter-2\EWARM\..\Drivers\CMSIS\Core\Include/cmsis_compiler.h \
+  C:\Users\eyett\OneDrive\Desktop\Capstone\ -\ eyet\STM32-Meter-2-Without-CubeMX-Config\STM32-Meter-2\EWARM\..\Drivers\CMSIS\Core\Include\cmsis_iccarm.h \
+  C:\Program\ Files\ (x86)\IAR\ Systems\Embedded\ Workbench\ 8.3\arm\inc\c\iccarm_builtin.h \
+  C:\Users\eyett\OneDrive\Desktop\Capstone\ -\ eyet\STM32-Meter-2-Without-CubeMX-Config\STM32-Meter-2\EWARM\..\Drivers\CMSIS\Core\Include/mpu_armv7.h \
+  C:\Users\eyett\OneDrive\Desktop\Capstone\ -\ eyet\STM32-Meter-2-Without-CubeMX-Config\STM32-Meter-2\EWARM\..\Drivers\CMSIS\Device\ST\STM32G4xx\Include/system_stm32g4xx.h

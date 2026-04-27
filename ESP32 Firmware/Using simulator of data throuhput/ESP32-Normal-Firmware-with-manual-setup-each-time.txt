@@ -1,0 +1,372 @@
+/*
+ * ==============================================================================
+ * File:         esp32_mock_gateway.c
+ * Description:  ESP32 MQTT Gateway for 3-Phase Power Monitor.
+ * - Mocks a comprehensive and realistic 3-phase data model.
+ * - Uses a static machine name for robust identification.
+ * - Uses SNTP for accurate, real-world timestamping.
+ * - Publishes each metric to a granular MQTT topic:
+ * /data/<ORG_ID>/<MACHINE_NAME>/<group>/<metric>
+ * Author:       Gemini
+ * Date:         August 14, 2025
+ * ==============================================================================
+ */
+
+#include <stdio.h>
+#include <string.h>
+#include <time.h>
+#include <math.h>
+
+#include "freertos/FreeRTOS.h"
+#include "freertos/task.h"
+#include "esp_system.h"
+#include "esp_wifi.h"
+#include "esp_event.h"
+#include "esp_log.h"
+#include "nvs_flash.h"
+#include "esp_sntp.h"
+
+#include "mqtt_client.h"
+#include "cJSON.h"
+
+// --- 🔧 CONFIGURATION 🔧 ---
+// !! IMPORTANT !! REPLACE with your credentials.
+
+// WiFi Credentials
+#define WIFI_SSID "TUNISIETELECOM-2.4G-K4eh"
+#define WIFI_PASSWORD "qwTxDm9E"
+
+// MQTT Broker Credentials (for local Mosquitto broker); for production use server's public IP@
+#define MQTT_BROKER_URL "mqtt://192.168.100.2:1883"     // After (Production) #define MQTT_BROKER_URL "mqtt://mqtt.your-company.com:1883"
+#define MQTT_USERNAME "Eyet-mosquitto"
+#define MQTT_PASSWORD "Eyet@1234"
+
+// Organization and Machine Identifier
+#define ORGANIZATION_ID "68b03e6442f93742f72e45b2"
+#define MACHINE_NAME "motor_1"
+
+// --- Global Objects & Variables ---
+static const char *TAG = "POWER_GATEWAY";
+esp_mqtt_client_handle_t mqtt_client;
+static bool mqtt_connected = false;
+static bool time_synced = false;
+static char device_mac_str[13];
+
+// --- Function Prototypes ---
+void process_and_publish_data(const char* json_string);
+void publish_recursive(const char* base_topic, const cJSON* json_node);
+static void mqtt_event_handler(void *handler_args, esp_event_base_t base, int32_t event_id, void *event_data);
+static void wifi_event_handler(void* arg, esp_event_base_t event_base, int32_t event_id, void* event_data);
+void initialize_sntp(void);
+void wifi_init_sta(void);
+void mqtt_app_start(void);
+void get_mac_address(void);
+void mock_data_and_publish_task(void *pvParameters);
+
+// ==============================================================================
+// 🧠 Core Logic: Recursive JSON Publisher & Mock Data Generator
+// ==============================================================================
+
+void publish_recursive(const char* base_topic, const cJSON* json_node) {
+    if (json_node == NULL) return;
+
+    cJSON *child = json_node->child;
+    while (child != NULL) {
+        char new_topic[256];
+        snprintf(new_topic, sizeof(new_topic), "%s/%s", base_topic, child->string);
+
+        if (cJSON_IsObject(child)) {
+            publish_recursive(new_topic, child);
+        } else if (cJSON_IsNumber(child) || cJSON_IsString(child)) {
+            char payload[64];
+            if (cJSON_IsNumber(child)) {
+                snprintf(payload, sizeof(payload), "%.4f", child->valuedouble);
+            } else {
+                snprintf(payload, sizeof(payload), "%s", child->valuestring);
+            }
+
+            if (mqtt_connected) {
+                esp_mqtt_client_publish(mqtt_client, new_topic, payload, 0, 1, 0);
+            }
+        }
+        child = child->next;
+    }
+}
+
+void process_and_publish_data(const char* json_string) {
+    cJSON *root = cJSON_Parse(json_string);
+    if (root == NULL) {
+        ESP_LOGE(TAG, "cJSON Parse Error: %s", cJSON_GetErrorPtr());
+        return;
+    }
+
+    // Build the base topic using organization ID and machine name
+    char base_topic[128];
+    snprintf(base_topic, sizeof(base_topic), "/data/%s/%s", ORGANIZATION_ID, MACHINE_NAME);
+    
+    // Iterate through all top-level items
+    cJSON *child = root->child;
+    while(child != NULL) {
+        char child_topic[256];
+        snprintf(child_topic, sizeof(child_topic), "%s/%s", base_topic, child->string);
+
+        if (cJSON_IsObject(child)) {
+            publish_recursive(child_topic, child);
+        } 
+        else if (cJSON_IsString(child)) {
+            if (mqtt_connected) {
+                esp_mqtt_client_publish(mqtt_client, child_topic, child->valuestring, 0, 1, 0);
+            }
+        }
+        child = child->next;
+    }
+
+    cJSON_Delete(root);
+    ESP_LOGI(TAG, "--- All data for tick published to base topic: %s ---", base_topic);
+}
+
+void mock_data_and_publish_task(void *pvParameters) {
+    ESP_LOGI(TAG, "Mock Data Task Started. Will publish data every 5 seconds.");
+    static float total_active_energy = 15342.0;
+    static float total_reactive_energy = 3250.0;
+    static float total_apparent_energy = 15680.0;
+    static float total_fundamental_energy = 15300.0;
+
+    while (1) {
+        if (!mqtt_connected) {
+             ESP_LOGW(TAG, "MQTT not connected, skipping data generation.");
+             vTaskDelay(pdMS_TO_TICKS(5000));
+             continue;
+        }
+
+        cJSON *root = cJSON_CreateObject();
+        
+        // --- Timestamp ---
+        time_t now;
+        struct tm timeinfo;
+        time(&now);
+        gmtime_r(&now, &timeinfo);
+        char time_buf[64];
+        strftime(time_buf, sizeof(time_buf), "%Y-%m-%dT%H:%M:%SZ", &timeinfo);
+        cJSON_AddStringToObject(root, "timestamp", time_buf);
+
+        // --- Generate Mock Data ---
+        float freq = 50.0 + ((rand() % 10) - 5) / 100.0;
+        float pf = 0.98 + ((rand() % 20) - 10) / 1000.0;
+        float harmonic_distortion_factor = 0.005; 
+
+        // --- Phase A ---
+        cJSON *phaseA = cJSON_CreateObject();
+        float vA = 230.0 + (rand() % 200) / 100.0;
+        float iA = 5.0 + (rand() % 100) / 100.0;
+        float pA_active = vA * iA * pf;
+        float pA_fundamental = pA_active * (1.0 - harmonic_distortion_factor);
+        float pA_harmonic = pA_active * harmonic_distortion_factor;
+        cJSON_AddNumberToObject(phaseA, "voltage", vA);
+        cJSON_AddNumberToObject(phaseA, "current", iA);
+        cJSON_AddNumberToObject(phaseA, "frequency", freq);
+        cJSON_AddNumberToObject(phaseA, "phase_angle", 0.0 + (rand() % 10) / 10.0);
+        cJSON_AddNumberToObject(phaseA, "active_power", pA_active);
+        cJSON_AddNumberToObject(phaseA, "reactive_power", pA_active * tan(acos(pf)));
+        cJSON_AddNumberToObject(phaseA, "apparent_power", vA * iA);
+        cJSON_AddNumberToObject(phaseA, "fundamental_power", pA_fundamental);
+        cJSON_AddNumberToObject(phaseA, "harmonic_power", pA_harmonic);
+        cJSON_AddNumberToObject(phaseA, "power_factor", pf);
+        cJSON_AddItemToObject(root, "phaseA", phaseA);
+
+        // --- Phase B ---
+        cJSON *phaseB = cJSON_CreateObject();
+        float vB = 229.0 + (rand() % 200) / 100.0;
+        float iB = 4.8 + (rand() % 100) / 100.0;
+        float pB_active = vB * iB * pf;
+        float pB_fundamental = pB_active * (1.0 - harmonic_distortion_factor);
+        float pB_harmonic = pB_active * harmonic_distortion_factor;
+        cJSON_AddNumberToObject(phaseB, "voltage", vB);
+        cJSON_AddNumberToObject(phaseB, "current", iB);
+        cJSON_AddNumberToObject(phaseB, "frequency", freq);
+        cJSON_AddNumberToObject(phaseB, "phase_angle", -120.0 + (rand() % 10) / 10.0);
+        cJSON_AddNumberToObject(phaseB, "active_power", pB_active);
+        cJSON_AddNumberToObject(phaseB, "reactive_power", pB_active * tan(acos(pf)));
+        cJSON_AddNumberToObject(phaseB, "apparent_power", vB * iB);
+        cJSON_AddNumberToObject(phaseB, "fundamental_power", pB_fundamental);
+        cJSON_AddNumberToObject(phaseB, "harmonic_power", pB_harmonic);
+        cJSON_AddNumberToObject(phaseB, "power_factor", pf);
+        cJSON_AddItemToObject(root, "phaseB", phaseB);
+
+        // --- Phase C ---
+        cJSON *phaseC = cJSON_CreateObject();
+        float vC = 231.0 + (rand() % 200) / 100.0;
+        float iC = 5.1 + (rand() % 100) / 100.0;
+        float pC_active = vC * iC * pf;
+        float pC_fundamental = pC_active * (1.0 - harmonic_distortion_factor);
+        float pC_harmonic = pC_active * harmonic_distortion_factor;
+        cJSON_AddNumberToObject(phaseC, "voltage", vC);
+        cJSON_AddNumberToObject(phaseC, "current", iC);
+        cJSON_AddNumberToObject(phaseC, "frequency", freq);
+        cJSON_AddNumberToObject(phaseC, "phase_angle", 120.0 + (rand() % 10) / 10.0);
+        cJSON_AddNumberToObject(phaseC, "active_power", pC_active);
+        cJSON_AddNumberToObject(phaseC, "reactive_power", pC_active * tan(acos(pf)));
+        cJSON_AddNumberToObject(phaseC, "apparent_power", vC * iC);
+        cJSON_AddNumberToObject(phaseC, "fundamental_power", pC_fundamental);
+        cJSON_AddNumberToObject(phaseC, "harmonic_power", pC_harmonic);
+        cJSON_AddNumberToObject(phaseC, "power_factor", pf);
+        cJSON_AddItemToObject(root, "phaseC", phaseC);
+        
+        // --- System Totals ---
+        cJSON *totals = cJSON_CreateObject();
+        float total_active_p = pA_active + pB_active + pC_active;
+        float total_apparent_p = (vA * iA) + (vB * iB) + (vC * iC);
+        float total_fundamental_p = pA_fundamental + pB_fundamental + pC_fundamental;
+        float total_harmonic_p = pA_harmonic + pB_harmonic + pC_harmonic;
+        float total_pf = 0.0;
+        if (total_apparent_p > 0.0f) {
+            total_pf = total_active_p / total_apparent_p;
+        }
+
+        cJSON_AddNumberToObject(totals, "total_active_power", total_active_p);
+        cJSON_AddNumberToObject(totals, "total_reactive_power", cJSON_GetObjectItem(phaseA, "reactive_power")->valuedouble + cJSON_GetObjectItem(phaseB, "reactive_power")->valuedouble + cJSON_GetObjectItem(phaseC, "reactive_power")->valuedouble);
+        cJSON_AddNumberToObject(totals, "total_apparent_power", total_apparent_p);
+        cJSON_AddNumberToObject(totals, "total_fundamental_power", total_fundamental_p);
+        cJSON_AddNumberToObject(totals, "total_harmonic_power", total_harmonic_p);
+        cJSON_AddNumberToObject(totals, "total_power_factor", total_pf);
+        cJSON_AddItemToObject(root, "totals", totals);
+        
+        // --- Accumulated Energy ---
+        float hours_elapsed = 5.0 / 3600.0;
+        total_active_energy += total_active_p * hours_elapsed;
+        total_reactive_energy += cJSON_GetObjectItem(totals, "total_reactive_power")->valuedouble * hours_elapsed;
+        total_apparent_energy += total_apparent_p * hours_elapsed;
+        total_fundamental_energy += total_fundamental_p * hours_elapsed;
+        
+        cJSON *energy = cJSON_CreateObject();
+        cJSON_AddNumberToObject(energy, "active_energy", total_active_energy);
+        cJSON_AddNumberToObject(energy, "reactive_energy", total_reactive_energy);
+        cJSON_AddNumberToObject(energy, "apparent_energy", total_apparent_energy);
+        cJSON_AddNumberToObject(energy, "fundamental_energy", total_fundamental_energy);
+        cJSON_AddItemToObject(root, "energy", energy);
+
+        // --- Publish ---
+        char *json_string = cJSON_PrintUnformatted(root);
+        if (json_string) {
+            ESP_LOGI(TAG, "Generated Mock JSON: %s", json_string);
+            process_and_publish_data(json_string);
+            free(json_string);
+        }
+        cJSON_Delete(root);
+        vTaskDelay(pdMS_TO_TICKS(5000));
+    }
+}
+
+// ==============================================================================
+// 🛠️ Standard ESP-IDF Setup and Main Task
+// ==============================================================================
+void time_sync_notification_cb(struct timeval *tv) {
+    ESP_LOGI(TAG, "NTP Time synchronized");
+    time_synced = true;
+}
+
+void initialize_sntp(void) {
+    ESP_LOGI(TAG, "Initializing SNTP");
+    esp_sntp_setoperatingmode(SNTP_OPMODE_POLL);
+    esp_sntp_setservername(0, "pool.ntp.org");
+    esp_sntp_set_time_sync_notification_cb(time_sync_notification_cb);
+    esp_sntp_init();
+    
+    // Set timezone to Tunisia Standard Time
+    setenv("TZ", "CET-1", 1);
+    tzset();
+}
+
+void app_main(void) {
+    esp_err_t ret = nvs_flash_init();
+    if (ret == ESP_ERR_NVS_NO_FREE_PAGES || ret == ESP_ERR_NVS_NEW_VERSION_FOUND) {
+        ESP_ERROR_CHECK(nvs_flash_erase());
+        ret = nvs_flash_init();
+    }
+    ESP_ERROR_CHECK(ret);
+
+    get_mac_address();
+    wifi_init_sta();
+    
+    vTaskDelay(pdMS_TO_TICKS(2000)); 
+    initialize_sntp();
+
+    ESP_LOGI(TAG, "Waiting for time synchronization...");
+    while (time_synced == false) {
+        vTaskDelay(pdMS_TO_TICKS(1000));
+    }
+    
+    xTaskCreate(mock_data_and_publish_task, "mock_data_task", 8192, NULL, 5, NULL);
+}
+
+// ==============================================================================
+// Helper & Initialization Functions
+// ==============================================================================
+void get_mac_address(void) {
+    uint8_t mac[6];
+    esp_wifi_get_mac(WIFI_IF_STA, mac);
+    snprintf(device_mac_str, sizeof(device_mac_str), "%02X%02X%02X%02X%02X%02X",
+             mac[0], mac[1], mac[2], mac[3], mac[4], mac[5]);
+    ESP_LOGI(TAG, "Device MAC Address: %s", device_mac_str);
+}
+
+static void mqtt_event_handler(void *handler_args, esp_event_base_t base, int32_t event_id, void *event_data) {
+    esp_mqtt_event_handle_t event = event_data;
+    switch ((esp_mqtt_event_id_t)event_id) {
+        case MQTT_EVENT_CONNECTED:
+            ESP_LOGI(TAG, "MQTT_EVENT_CONNECTED");
+            mqtt_connected = true;
+            break;
+        case MQTT_EVENT_DISCONNECTED:
+            ESP_LOGW(TAG, "MQTT_EVENT_DISCONNECTED");
+            mqtt_connected = false;
+            break;
+        case MQTT_EVENT_ERROR:
+            ESP_LOGE(TAG, "MQTT_EVENT_ERROR");
+            if (event->error_handle->error_type == MQTT_ERROR_TYPE_TCP_TRANSPORT) {
+                ESP_LOGE(TAG, "Last error code from esp-tls: 0x%x", event->error_handle->esp_tls_last_esp_err);
+            }
+            break;
+        default: break;
+    }
+}
+
+static void wifi_event_handler(void* arg, esp_event_base_t event_base, int32_t event_id, void* event_data) {
+    if (event_id == WIFI_EVENT_STA_START) {
+        esp_wifi_connect();
+    } else if (event_id == IP_EVENT_STA_GOT_IP) {
+        ip_event_got_ip_t* event = (ip_event_got_ip_t*) event_data;
+        ESP_LOGI(TAG, "Wi-Fi Connected! Got IP: " IPSTR, IP2STR(&event->ip_info.ip));
+        mqtt_app_start();
+    } else if (event_id == WIFI_EVENT_STA_DISCONNECTED) {
+        ESP_LOGW(TAG, "Wi-Fi disconnected, trying to reconnect...");
+        esp_wifi_connect();
+    }
+}
+
+void wifi_init_sta(void) {
+    ESP_ERROR_CHECK(esp_netif_init());
+    ESP_ERROR_CHECK(esp_event_loop_create_default());
+    esp_netif_create_default_wifi_sta();
+    wifi_init_config_t cfg = WIFI_INIT_CONFIG_DEFAULT();
+    ESP_ERROR_CHECK(esp_wifi_init(&cfg));
+    ESP_ERROR_CHECK(esp_event_handler_register(WIFI_EVENT, ESP_EVENT_ANY_ID, &wifi_event_handler, NULL));
+    ESP_ERROR_CHECK(esp_event_handler_register(IP_EVENT, IP_EVENT_STA_GOT_IP, &wifi_event_handler, NULL));
+    wifi_config_t wifi_config = { .sta = { .ssid = WIFI_SSID, .password = WIFI_PASSWORD, }, };
+    ESP_ERROR_CHECK(esp_wifi_set_mode(WIFI_MODE_STA));
+    ESP_ERROR_CHECK(esp_wifi_set_config(WIFI_IF_STA, &wifi_config));
+    ESP_ERROR_CHECK(esp_wifi_start());
+}
+
+void mqtt_app_start(void) {
+    const esp_mqtt_client_config_t mqtt_cfg = {
+        .broker.address.uri = MQTT_BROKER_URL,
+        .credentials = {
+            .username = MQTT_USERNAME,
+            .authentication.password = MQTT_PASSWORD,
+        },
+    };
+    mqtt_client = esp_mqtt_client_init(&mqtt_cfg);
+    esp_mqtt_client_register_event(mqtt_client, ESP_EVENT_ANY_ID, mqtt_event_handler, NULL);
+    esp_mqtt_client_start(mqtt_client);
+}

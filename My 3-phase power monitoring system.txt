@@ -1,0 +1,319 @@
+My 3-phase power monitoring system:
+
+environements I'm working on:
+
+	- OS: Windows 11
+	- esp development environment: ESPRESSIF IDE + external esp dev board without its chip, to turn it into a flasher
+	- stm development environment: IAR Workbench + external st-link for flashing the stm32 chip
+	- mqtt broker: Mosquitto
+	- cloud infrastructure: Docker
+	- database: mongodb
+	- data consumer: node.js
+	- environement for developing the node.js, the dashboard, backend and frontend: still unknown, either go with VS, or stay with plane notepad
+	- ML model: colab, or try to find how to utilize ollama, but I need to show that I've trained
+
+Features I'll be dealing with:
+	
+	For each of the 3 phases:
+		-voltage (v)
+		-current (a)
+		-frequency (hz)
+		-phase angle (°)
+		-active power (w)
+		-reactive power (var)
+		-apparent power (va)
+		-fundamental power (w)
+	
+	System totals:
+		-total active power (w)
+		-total reactive power (var)
+		-total apparent power (va)
+		-total fundamental power (w)
+
+	Accumulated energy:
+		-active power (wh)
+		-reactive power (varh)
+		-apparent power (vah)
+		-fundamental power (wh)
+
+Per-Phase Data (detailed)
+
+The following set of measurements is available individually for Phase A, Phase B, and Phase C:
+
+
+
+Voltage: The RMS voltage, in Volts (V).
+
+Current: The RMS current, in Amperes (A).
+
+Active Power: The real power being consumed, in Watts (W).
+
+Reactive Power: The reactive power, in Volt-Amperes Reactive (VAR).
+
+Apparent Power: The apparent power, in Volt-Amperes (VA).
+
+Fundamental Power: The active power of only the fundamental (50/60 Hz) frequency, in Watts (W).
+
+Phase Angle: The angle between the voltage and current waveforms, in degrees (°).
+
+Line Frequency: The measured frequency of the power line, in Hertz (Hz).
+
+Raw Energy Registers: The raw 32-bit values read directly from the STPM34's energy registers during each measurement cycle.
+
+System-Wide Totals
+
+These values are calculated by aggregating the data from all three phases:
+
+
+
+Total Active Power: The sum of active power from all three phases, in Watts (W).
+
+Total Reactive Power: The sum of reactive power from all three phases, in VAR.
+
+Total Apparent Power: The arithmetic sum of apparent power from all three phases, in VA.
+
+Total Fundamental Power: The sum of fundamental power from all three phases, in Watts (W).
+
+Accumulated Energy
+
+Your system correctly uses 64-bit integers to accumulate energy over long periods, preventing data loss from 32-bit register overflows.
+
+
+
+Raw Accumulated Energy: 64-bit raw integer totals for active, reactive, apparent, and fundamental energy.
+
+Converted Accumulated Energy: The final, human-readable energy totals, converted using your calibration factors:
+
+Total Active Energy: In Watt-hours (Wh).
+
+Total Fundamental Energy: In Watt-hours (Wh).
+
+Total Reactive Energy: In Volt-Amperes-Reactive-hours (VARh).
+
+Total Apparent Energy: In Volt-Amperes-hours (VAh).
+
+
+
+and finally the power factors, for each phase, and the total power factor too
+
+Components of the pcb board:
+
+	- Voltage and Current sensors
+	- 2 STPM34s (as voltage and current data readers with internal calculators for all the features mentioned earlier)
+	- STM32G4R36 (as the mcu)
+	- ESP32-S2-WROOM
+	- Power source (still not attached, using external pins for power now): - First, an AC to DC converter, the positive borne will be connected to the phase 1 and the negative borne of the converter will be connected to the neutral phase. 			- Secondly, the electrical power coming from the converter, will go through a voltage regulator, converting whatever voltage coming from the first converter to a 3.3V voltage source, since that what the components require
+	- External 36KHz clock, specified by the stpm34 datasheet, to avoid timestamping issues when it comes to long term usage (still did not integrate this thing, because I don't have the component)
+	- small memory, attached with the stm32, well for memory purposes (still did not implement it either, because  right now, I'm solely focusing on testing and establishing the data pipeline(still facing issues obviously)).
+	- LED light, for visualization purposes.
+	- (still not sur about this one) 2 pins (RX/TX) for additional external sensor, I guess, but they told me forget it, it's for CAN, or something, but who knows, we will check on it later on, to see if we can utilize it even further, for more data aquisition, like temperature or I don't know, but the company told me to not care about it, we will check if we will utilize it in further phases of the project.
+	- a placeholder for a little battery, for if the power cuts off, it will have this supply from the small circular battery
+        - external male pins, for flashing the esp and stm, with an external USB, that has no use other than to supply power
+
+Files architecture: 
+
+3-Phase-Power-Monitoring-Platform/
+│
+├── firmware/                          # Hardware-level code
+│   ├── stm32/                         # STM32 firmware (C/C++)
+│   │   ├── drivers/                   # STM32 HAL drivers
+│   │   ├── stpm34_interface/          # STPM34 sensor interface (C)
+│   │   └── uart_handler/              # UART communication module (C)
+│   │
+│   └── esp32/                         # ESP32 gateway firmware (C/C++ - ESP-IDF)
+│       ├── mqtt_client/               # MQTT implementation (C)
+│       ├── uart_handler/              # UART STM32 interface (C)
+│       ├── data_processor/            # JSON processing (C)
+│       └── mock_generator/            # Mock data generator (C)
+│
+├── cloud-infra/                      # Infrastructure as Code
+│   ├── mqtt-broker/
+│   │   ├── docker-compose.yml
+│   │   └── mosquitto/
+│   │       ├── config/
+│   │       │   ├── mosquitto.conf   #Core config
+│   │       │   └── passwd           #Hashed Credentials
+│   │       ├── certs/				   #TLS certificates
+│   │       ├── data/
+│   │       └── scripts/
+│   │           ├── generate_certs.sh #TLS setup script
+│   │           └── add_user.sh       #User Management
+│   │
+│   ├── database/
+│   │   ├── docker-compose.yml
+│   │   └── init/
+│   │       ├── 01-create-db.js       # MongoDB initialization script
+│   │       └── 02-create-indexes.js
+│   │
+│   ├── monitoring/
+│   │   ├── influxdb/
+│   │   │   ├── inflxdb.yml
+│   │   │   
+│   │   ├── grafana/
+│   │   │   ├── provisioning/
+│   │   │   │   ├── dashboards/
+│   │   │   │   │   └── power-dashboard.json
+│   │   │   │   └── datasources/
+│   │   │   │       └── prometheus.yml
+│   │   │   └── config.ini
+│   │   └── loki/
+│   │       └── loki-config.yaml
+│   │
+│   └── backend/
+│       └── kubernetes/
+│           ├── deployment.yaml
+│           └── service.yaml
+│
+├── backend/                          # Node.js Application
+│   ├── src/
+│   │   ├── services/
+│   │   │   ├── powerCalculation.js
+│   │   │   ├── billingService.js
+│   │   │   ├── anomalyDetection.js
+│   │   │   └── dataIngestion.js
+│   │   │
+│   │   ├── api/
+│   │   │   └── v1/
+│   │   │       ├── devices.js
+│   │   │       ├── alerts.js
+│   │   │       └── index.js
+│   │   │
+│   │   ├── models/
+│   │   │   └── DeviceData.js
+│   │   │
+│   │   ├── utils/
+│   │   │   ├── logger.js
+│   │   │   ├── validation.js
+│   │   │   └── security.js
+│   │   │
+│   │   ├── subscribers/
+│   │   │   └── mqttSubscriber.js
+│   │   │
+│   │   ├── websockets/
+│   │   │   └── realtime.js
+│   │   │
+│   │   └── index.js
+│   │
+│   ├── Dockerfile
+│   ├── .env.example
+│   └── package.json
+│
+├── frontend/                         # React/Next.js Application
+│   ├── src/
+│   │   ├── components/
+│   │   │   ├── dashboard/
+│   │   │   │   ├── PhaseVisualization.jsx
+│   │   │   │   ├── PowerBalanceCard.jsx
+│   │   │   │   └── LiveValues.jsx
+│   │   │   │
+│   │   │   ├── layout/
+│   │   │   │   ├── Sidebar.jsx
+│   │   │   │   └── Header.jsx
+│   │   │   │
+│   │   │   └── common/
+│   │   │       ├── Chart.jsx
+│   │   │       └── AlertBadge.jsx
+│   │   │
+│   │   ├── pages/
+│   │   │   ├── index.jsx
+│   │   │   ├── device/
+│   │   │   │   └── [deviceId].jsx
+│   │   │   └── _app.jsx
+│   │   │
+│   │   ├── services/
+│   │   │   ├── api.js
+│   │   │   └── websocket.js
+│   │   │
+│   │   ├── contexts/
+│   │   │   └── DeviceContext.jsx
+│   │   │
+│   │   ├── styles/
+│   │   │   └── global.css
+│   │   │
+│   │   └── utils/
+│   │       └── helpers.js
+│   │
+│   ├── Dockerfile
+│   ├── next.config.js
+│   └── package.json
+│
+├── ml-module/                        # Machine Learning Components
+│   ├── training/
+│   │   ├── train.py
+│   │   ├── requirements.txt
+│   │   └── models/
+│   │       └── anomaly_model.pkl
+│   │
+│   ├── api/
+│   │   ├── app.py
+│   │   ├── Dockerfile
+│   │   └── requirements.txt
+│   │
+│   └── deployment/
+│       └── tensorflow-serving/
+│           ├── config.json
+│           └── model.config
+│
+└── scripts/                          # Automation Scripts
+    ├── deployment/
+    │   ├── deploy.sh
+    │   └── ci-cd/
+    │       ├── github-actions.yml
+    │       └── jenkinsfile
+    │
+    └── data-simulation/
+        ├── mqtt-publisher.py
+        └── generate_test_data.py 
+
+Pipeline (wishing to establish):
+
+2 stpm34, are the ones going to "understand" the data coming from external sensors (voltage dividers/CTs), the first one will be responsible to read data for phases A and B, the second will be responsible for sensing the phase C and the neutral line, anyways, the stpms communication will be orchestrated by the stm32 (the mcu) via SPI (successfully established), then the stm32 will send the data received to the esp32 via UART, then the ESP will parse the data coming, make it as such each data gets sent in its context, and its respective topic and payload, with the timestamp offered byt the wifi protocole, and mac address of the esp, since we are dealing with a divisionary system, so we will be using multiple pcb boards to monitor everything (regarding energy consumption) all at once, anyways, it will use wifi to establish a connection with the external world, and then will use the mqtt mosquitto protocole for it's publish-subscribe logic that it offers and for it being an open source solution (unlike hivemq wehre you need to pay money), now let's start with the fun part, We are now out of the pcb, and we moved to a higher abstraction layer, the mosquito is responsible for forwarding the message to the ones that will need it, like our node.js, what our node will do, it will store the raw data into mongo db (because we want to establish something like if we want to recheck the behavior of a machines consumption at 9AM and we are at 1PM, we can do that, and even look at how the sinusoidal waves were behaving, the phasors and everything else, and how they were behaving in that interval of timeso it's like a youtube streamer that is in a constant live broadcasting and the watcher has the option to check the recording saved in the main channel, and can have the option to download that said behavior(maybe to complexe for now), but let the user have access to old recordings and to check old behavior, whenever they want, still needs to be more explained), it will process the metrics (like bilan de puissance, financial bill, etc...., it will not be calculating apparent power or voltage, because all of that is done at the pcb level (stpm34 level)), and it will help in offering real-time updates via websockets, and finally provide data to the trained (still didn't start to train it) ML model, that will help us not only for anomaly detection, but also for anomaly prediction, and all of those will be displayed in a modern looking beautiful and interactive dashboard, divided in displaying the available/working deviecs, having a title as which device it is monitoring (motor 1 / freezer 2...), bilan de puissance, financial bill, and when you click on a device, you will be welcomed by beautiful representations of the phasors diargrams, sinusoidal waves, charts, how much accumulated time it has been working for this day, for the week, and for the month, and most importantly, a sector for the ML model, monitoring the behavior of that said machine, and if it detects or predicts, it will notify the user, and have the box containing the device turn red if it's dangerous, or yellow if it needs maintenance at the earliest of times, or stays white if everything is normal, with a dot showing if the device is active, sleeping, or disconnected, or consuming energy secretly, or more than intended etc...,.
+
+	Device ingestion:     ESP32->>Mosquitto: MQTT (TLS) /devices/ESP-ABCD/power
+    			      Mosquitto->>Node.js: Forward message
+   			      Node.js->>MongoDB: Store raw data
+  			      Node.js->>PowerCalc: Process metrics
+  			      Node.js->>WebSockets: Real-time update
+   			      Node.js->>ML API: Anomaly check
+		
+
+	Dashboard Interaction:     Frontend->>Node.js: GET /api/device/ESP-ABCD
+    				   Node.js->>MongoDB: Query metrics
+    				   MongoDB->>Node.js: Return data
+    				   Node.js->>Frontend: JSON response
+    				   Frontend->>WebSockets: Subscribe to real-time 
+
+	Monitoring and alerting:    Prometheus-->|Scrape metrics|Node.js
+    				    Prometheus-->|Broker stats|Mosquitto
+   				    Prometheus-->|DB performance|MongoDB
+  				    Prometheus-->|Detect anomalies|Alertmanager
+  				    Alertmanager-->Slack
+ 				    Alertmanager-->Email
+  				    Grafana-->Prometheus 
+
+	Deployment is a multi-stage process with these steps:	    A[Local Development] --> B[Build Docker Images]
+    								    B --> C[Push to Container Registry]
+    								    C --> D[Apply Kubernetes Manifests]
+  								    D --> E[Configure Infrastructure]
+
+
+
+ISSUES:
+
+- UART: Been working on this issue for 3 weeks now, still facing issues to be established, suspicious at his point that this is a hardware issue or unstable power supply, because I made sure that the pins are correct for both chips, and they cannot be wrong either, it's a pcb built and printed and tested and sold by the company itself, so those basic mistakes like wrong pins and stuff don't exist, the buffer size are the same, and the baud rates too, can only be confirmed after checking witht he company; and because of this persistent issue, I'm not sure of what type of data to utilize, I thought that binary data isn't working because of a hardware architecture between conflicts (Xtensa vs ARM) and because of gibberish and unreadable characters on the esp's terminal, so opted for the json, that takes more time to process, thinking it will solve the issue, but, it's true that in the esp terminal, I can see the human readable text of the well structured data sent by the stm, but the esp's parser won't start because it is saying not receiving data or something like that, and after going back to the binary format with the unreadable by humans gibberish data, the parser won't start either, which is weired, because before starting to send data, I did a small test, to see if STM can send character Z to the esp, and it did, like the datas being sent and printed on the espressif terminal, but then it hit me, I can see the the data, because the esp flasher which is connected to the RX-TX pins, which in itself (RX/TX male pins) are in series between the rx/tx lines of the stm and esp, so it's normal that it prints what is being sent through that pipeline, one would still persist on having on the pin mismatch, but the counter-argument to that is , if the pins are wrong, how come I have the abbility to flash the esp32 using those same RX/TX pins, oh yeah another small detail, if I want to flash the esp embedded in the pcb board, I must firstly put the stm on a constant reset loop (by grounding the rest pin) and by also keeping on grounding the 3rd pin of the esp to switch to download mode, and respectively put the RX pin of the esp flasher to the rx pin of the embedded esp, and tx with the tx pin of the embedded esp and also in that same configuration, I can see important messges like "connecting to wifi" or "esp's parser is not working, and to see the actual data being sent from the stm, I need to switch the configuration, where the Tx pin of the esp flasher is gonna be connected to the rx pin of the embedded chip, and the rx pin of the esp flasher will be connected to the tx pin of the embedded esp pin (that is how I cancelled the hypothesis that stm is facing issue with seding data) by performing a test where if the esp receives the string "TX test", it respondes to the stm (and to be printed on the stms terminal) "TX received", but it doesn't, I thought maybe this is an issue of formatting in the first place, and implemented all types of formatting, even the COBS one but still nothing (still didn't try to implement all of the solutions of formatting in one single attempt, fearing of formatting conflict, or more processing, but json also requires tons of processing, anyways, I can only retest and re-experiment (like with which type of data is best suited for communication, and which formatting strategy to follow (well we say strategies but is just defining where are the statring/adrress bits, where are the bits of the contents and the bits of the end bits etc..., or implementing COBS) so still haven't solved this critical issue, because if this crucial step doesn't work, the entire project goes to drain, everything regarding the UART data pipeline estabishement will be revisited after fixing and checking with the company, and decided for now, to not waste time, make the esp simulate data being sent, and continue with that, until I find a  fix and reintegrate stm in the communication line, since its reintegration won't be complexe at all, it will just induce some changes in the esp's firmware of parsing and accepting data, so i must always keep a consistent structure of data i'm dealing with .
+
+- WIFI: this is a small anecdote, but I had an issue where the esp chip will enter contant reset loop, because when activating the wifi module of the esp, the sudden peak of energy triggers a security protocole called brownout, where it will force reset the esp to not hinder the quality of servies the esp chip can offer, but this protocole kept on causing issues and not letting me advance in the project, so I decided to manually disable it, via the espressif parameters, because it lets you manipulate such stuff, and the problem got fixed when I diabled the brownout, because after thee peak, it goes back to constant mode, after the wifi activated to we are god with the wifi module
+
+- Issues of firewall because of windows, still don't know if they have been solved or not, because sometimes they appear, and sometimes they don't, like for launching localhost on browser it doen't let me, but when wanting to connect the esp with mqtt container, it connects fine, but the mqtt broker doesn't want to communicate with others, someone suggested it's an indentation issue in the mosquitto file, and that I need to work with notepad ++ or something like that, to make the indentations visible or hiddenn characters visible but anyways.
+
+-Issues with the mosquito container and windows, because of its Linux nature, I don't know if I need to switch to Linux or not, but I don't want to, because it is a whole hustle, it's an entire os, and I don't have the required resources to launch a VM in my machine, nor the money to launch a VM on AWS or I don't know 
+
+- Afraid of still facing issues with the still unexplored other features in my systems, that I still didn't start on working on, like the frontend, the database, the the node.js, mmaybe facing problems of inconsistencies or uncoherence..., and I really don't have time to waste even more.
+
+- I need find use cases of my pcb board, why would anyone want to spend money on buying and implementing my stuff.
+
+- Do I require to establish a system of sub folders for sub machines, for example a single machine that prints and assembles pcbs at the same time, should I classify them as one machine and when clicking on its icon, subfolders open or am I overthinking this.
+
+- Should I think to use O'llama, or no no, this is a lazy option, I need to train, and put in the report how I trained a successful ML model
+
+- ML model: still facing issues on how to train the model, because I'm dealing with a broad topic, not a specific one, I still didn't figure out how can my model be adaptable by all the machines (although it may appear as simple, just voltage and currents peaks and we are good, but I feel like it lacks specifity, like not all machines consume same energy, or cause energy losses because of the phase angle ), and still didn't find the data set,

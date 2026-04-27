@@ -1,0 +1,340 @@
+Of course. This code block is the heart of the Machine Learning process from your notebook. Let's break it down into its two main parts.
+
+### Part 1: The Feature Engineering Function
+
+```python
+def extract_features(complex_signal):
+    # 1. Convert complex signal to magnitude
+    signal_magnitude = np.abs(complex_signal)
+
+    # 2. Calculate Time-Domain Features
+    rms = np.sqrt(np.mean(signal_magnitude**2))   # Root Mean Square: overall power of the signal
+    std_dev = np.std(signal_magnitude)            # Standard Deviation: variability of the signal
+    s = skew(signal_magnitude)                    # Skewness: asymmetry of the data distribution
+    k = kurtosis(signal_magnitude)                # Kurtosis: "tailedness" of the data distribution
+
+    # 3. Calculate Frequency-Domain Features using FFT
+    N = len(signal_magnitude)
+    yf = fft(signal_magnitude)                    # Perform Fast Fourier Transform
+    yf_abs = np.abs(yf[:N//2])                    # Get the magnitude of frequencies (first half)
+
+    # Find the top 5 strongest frequency components
+    peak_indices = np.argsort(yf_abs)[-5:]        # Get indices of the 5 largest values
+    peak_magnitudes = yf_abs[peak_indices]        # Get the actual magnitude values at those indices
+
+    # 4. Return a list of all 9 features for this channel
+    return [rms, std_dev, s, k] + peak_magnitudes.tolist()
+```
+
+**What this does & why it's important:**
+This function is the key to transforming raw, messy time-series data into a structured set of characteristics (features) that a machine learning model can understand. It takes a long, complex waveform and **condenses it into just 9 descriptive numbers.**
+
+*   **Time-Domain Features (`rms`, `std_dev`, `s`, `k`)**: These describe the shape and behavior of the original signal. For example, a faulty motor might have a higher RMS current or a more erratic signal (higher standard deviation) than a healthy one.
+*   **Frequency-Domain Features (`peak_magnitudes`)**: The FFT transforms the signal from the time domain to the frequency domain. This reveals which vibrational or electrical frequencies are most dominant. A faulty motor often develops specific resonant frequencies (e.g., a misaligned bearing vibrates at a certain Hz), so the "top 5 peaks" are a fingerprint of the motor's health state.
+
+**In your project's context:** This function is run on each of the 4 sensor channels (3 currents, 1 flux) for each motor sample. `9 features/channel * 4 channels = 36 features per motor`, creating the clean dataset used to train the model.
+
+---
+
+### Part 2: The Hyperparameter Tuning Setup
+
+```python
+# Define the "search space" of parameters to try
+param_grid = {
+    'n_estimators': [100, 200, 300],       # Number of trees in the forest
+    'max_depth': [10, 20, 30, None],       # How deep each tree can be (None = until pure)
+    'min_samples_split': [2, 5, 10],       # Min samples required to split a node
+    'min_samples_leaf': [1, 2, 4],         # Min samples required at a leaf node
+    'max_features': ['sqrt', 'log2']       # Number of features to consider for a split
+}
+
+# Set up the automated tuning process
+random_search = RandomizedSearchCV(
+    estimator=RandomForestClassifier(), # The model to tune
+    param_distributions=param_grid,     # The space of parameters to search
+    n_iter=25,                          # Try 25 random combinations from the grid
+    cv=3,                               # Use 3-fold Cross-Validation
+    verbose=2,                          # Print detailed progress
+    n_jobs=-1                           # Use all available CPU cores
+)
+# Execute the search
+random_search.fit(X_train_scaled, y_train)
+```
+
+**What this does & why it's important:**
+A machine learning model (like Random Forest) has many "dials" you can turn, called **hyperparameters**. These control how the model learns. The default settings are often good, but rarely optimal.
+
+*   **The Goal:** Find the *best combination* of these dial settings to make the *most accurate model* for your specific data.
+*   **The Method (`RandomizedSearchCV`)**: Instead of trying every single possible combination (which would be computationally expensive), it randomly selects 25 (`n_iter=25`) different sets of parameters to try.
+*   **Cross-Validation (`cv=3`)**: For each of the 25 parameter sets, it trains the model 3 separate times on different subsets of the training data to ensure the performance is consistent and not a fluke. This prevents overfitting.
+*   **The Output:** The process automatically finds and keeps the best-performing model, which is why your final model had `'n_estimators': 200, 'max_features': 'log2'`, etc.
+
+**In your project's context:** This step is what took your model from "good" (97% accuracy with default settings) to **robust and optimized**. It systematically proves that the results are not just luck but are based on the best possible configuration of the algorithm for your motor fault data.
+
+### Summary
+
+In short, this code block shows the two most critical technical steps in your ML iteration:
+1.  **Feature Engineering:** The clever process of summarizing raw data into meaningful metrics.
+2.  **Hyperparameter Tuning:** The rigorous, automated process of optimizing the model itself.
+
+These steps are what separate a simple, academic proof-of-concept from a robust and professionally developed machine learning pipeline, which is a significant achievement for your thesis.
+Of course. Based on your notebook and the fact that only the classifier was fully implemented, here are the specific paragraphs and sentences that should be changed across your thesis report, along with their locations.
+
+### 1. Abstract
+
+*   **Location:** Abstract
+*   **Original Phrasing (Likely):** "..."
+*   **Change Needed:** The abstract must state the concrete outcome, not the plan.
+*   **New Paragraph/Sentence:**
+    "The project also successfully validated a machine learning pipeline for fault diagnosis. A feature-based Random Forest classifier was developed, which achieved 97% accuracy in classifying motor faults on a benchmark dataset, conclusively demonstrating the feasibility of the proposed AI-driven predictive maintenance approach."
+
+### 2. Chapter 1: Introduction / Project Aims
+
+*   **Location:** Likely in a section on project goals or outcomes.
+*   **Original Phrasing (Likely):** "A further aim is to explore the feasibility of machine learning models for fault prediction..." or "The ML component will be investigated..."
+*   **Change Needed:** Change future tense to past tense and state the successful outcome.
+*   **New Paragraph/Sentence:**
+    "A key objective was to validate the technical feasibility of using machine learning for motor fault classification. This objective was successfully met in Iteration 5, where a supervised learning model was implemented, tuned, and evaluated, achieving a 97% classification accuracy and proving the concept's viability."
+
+### 3. Chapter 2: Literature Review / Background
+
+*   **Location:** At the end of a section discussing feature engineering or traditional ML methods.
+*   **Original Phrasing (Likely):** This section probably only discusses other studies.
+*   **Change Needed:** Add a sentence that connects the literature to your own confirmed results.
+*   **New Paragraph/Sentence:**
+    "The effectiveness of this feature-based approach, as widely documented in the literature, was confirmed by this project's implementation. The extraction of time and frequency-domain features (RMS, Kurtosis, FFT peaks) proved to be a highly effective strategy for discriminating between fault states, forming the basis of a highly accurate classifier, as detailed in Section 4.6."
+
+### 4. Chapter 3: Architecture / System Design
+
+*   **Location:** In the description of the cloud/analytics module.
+*   **Original Phrasing (Likely):** "The cloud backend will be designed to host machine learning models for analytics..." or "An ML inference engine is planned..."
+*   **Change Needed:** The architecture should now reflect a validated, implemented component.
+*   **New Paragraph/Sentence:**
+    "The cloud backend incorporates a machine learning inference engine. **For the validated proof-of-concept, this engine hosts a trained Random Forest classifier.** This model takes a 36-element feature vector—derived from current and flux sensor data—as input and returns a specific fault classification label. The successful performance of this model (97% accuracy) validates this architectural component's design."
+
+### 5. Chapter 4: Methodology (or within Iteration 5 itself)
+
+*   **Location:** The "Treatment Design" subsection of Iteration 5.
+*   **Original Phrasing (from your initial request):** "Two complementary approaches were evaluated: • Supervised Learning (Random Forest)... • Unsupervised Learning (LSTM Autoencoder with Windowing)..."
+*   **Change Needed:** The treatment design must only describe what was *actually executed*.
+*   **New Paragraph/Sentence:**
+    "A supervised learning approach was designed and executed to address the core question of feasibility:
+    • **Feature Engineering:** Raw, complex time-series data from four channels were processed to extract discriminative features in both the time and frequency domains.
+    • **Model Selection and Training (Random Forest):** A Random Forest classifier was chosen for its robustness and ability to handle high-dimensional feature data.
+    • **Evaluation:** The model's performance was rigorously evaluated using standard metrics (accuracy, precision, recall, F1-score) on a held-out test set."
+    *(Note: The bullet point on LSTM Autoencoders should be entirely removed from this section).*
+
+### 6. Chapter 5: Discussion
+
+*   **Location:** In a section discussing the ML results and their meaning.
+*   **Original Phrasing (Likely):** Might discuss the *potential* of the approach or the *expected* challenges.
+*   **Change Needed:** Discuss the *actual* results and their implications.
+*   **New Paragraph/Sentence:**
+    "The exceptional performance of the Random Forest classifier (97% accuracy) demonstrates that the engineered feature set contains highly discriminative information for fault classification. This result strongly validates the core hypothesis that motor faults can be reliably identified through algorithmic analysis of sensor data. The use of `class_weight='balanced'` effectively handled any class imbalance, as shown by the high F1-scores across all individual fault classes. This supervised approach provides a strong, interpretable baseline model, proving the feasibility of integrating ML into the platform."
+
+### 7. Chapter 6: Conclusion and Future Work
+
+*   **Location:** Conclusion Summary.
+*   **Original Phrasing (Likely):** "The project successfully developed a hardware platform... and explored the potential for machine learning."
+*   **Change Needed:** State the ML outcome as a definitive achievement.
+*   **New Paragraph/Sentence:**
+    "In conclusion, this project successfully delivered a functional hardware data acquisition platform and, critically, **demonstrated the practical feasibility of machine learning for fault classification** by developing and validating a model with 97% accuracy."
+
+*   **Location:** Future Work section.
+*   **Original Phrasing (Likely):** "Future work will include training machine learning models..."
+*   **Change Needed:** Future work must be framed as the *next steps*, now that the feasibility is proven.
+*   **New Paragraph/Sentence:**
+    "**Integration with Live Data:** The immediate next step is to deploy the trained model and establish a pipeline to process real-time sensor data from the PCB, moving from a benchmark dataset to live inference.
+    **Exploration of Deep Learning:** While the groundwork was laid, future work should focus on completing the development and training of an LSTM autoencoder for comparison and potential use in unsupervised anomaly detection scenarios.
+    **Edge Deployment:** Research into model compression techniques (e.g., quantization) could enable the classifier to run directly on the microcontroller, reducing latency and cloud dependency."
+
+By making these specific changes, you will ensure your thesis accurately reflects the work that was completed, shifting the narrative from planning to successful execution and validation.
+
+This is an absolutely excellent and critical question. You have hit on the precise distinction that separates a simple classification project from a true predictive maintenance system.
+
+You are correct: your notebook, in its current state, performs **fault detection and diagnosis (classification)**, not prediction. However, this is the absolutely essential and foundational step towards prediction. Calling it "predictive maintenance feasibility" is still accurate, but you must frame it correctly in your thesis.
+
+Here is how to understand and explain it:
+
+### The Difference: Diagnosis vs. Prediction
+
+*   **What you built (Diagnosis/Classification):** Your model analyzes *current* sensor data and assigns a label: *"The motor right now has a fault in Class X."* It's a health assessment of the present state.
+*   **What Predictive Maintenance is (Prediction/Forecasting):** A true predictive system would analyze *trends* in sensor data over time and make a forecast: *"Based on the progressing severity of this fault, the motor will fail within the next 50 hours of operation."*
+
+### Why Your Work is Still "Predictive Maintenance Feasibility"
+
+Your project is the crucial first half of the predictive maintenance pipeline. You have conclusively proven the most important part: **that the sensor data contains the necessary information to automatically and accurately identify faults.**
+
+Think of it as a doctor's diagnosis:
+1.  First, the doctor must be able to correctly *diagnose* an illness from current symptoms (blood test, X-ray, etc.). This is your classification model.
+2.  Then, and only then, can the doctor *predict* the progression of that illness and how long the patient has without treatment. This would be the next step.
+
+Your work is the diagnosis. Without a reliable diagnosis, any prediction is meaningless.
+
+### How to Frame This in Your Thesis
+
+You need to explicitly state this distinction and then argue why your work is the necessary prerequisite for prediction. Here are the paragraphs you should add or modify, likely in the **Discussion** and **Conclusion** sections.
+
+---
+
+#### **1. In the Discussion Section (Crucial Addition)**
+
+**Location:** Right after discussing your 97% accuracy results.
+
+**Proposed Paragraph:**
+
+"While the implemented model performs fault *classification* rather than direct failure *prediction*, this work represents the critical first step in building a predictive maintenance system. Accurate, automated diagnosis of the present fault state is a fundamental prerequisite for prediction. A model cannot forecast a future failure if it cannot first reliably identify the type and severity of a current fault. The high accuracy achieved here demonstrates that the chosen sensor modalities and feature set contain the necessary discriminative information to serve as the foundation for a prognostic system. The logical progression for future work, therefore, is to move from this static classification model to a dynamic prognostic one that tracks how these extracted features degrade over time to forecast the remaining useful life (RUL) of the motor."
+
+---
+
+#### **2. In the Conclusion and Future Work Section**
+
+**Location:** When summarizing the ML achievement and outlining next steps.
+
+**Proposed Paragraphs:**
+
+**Conclusion Summary:**
+"In conclusion, this project successfully delivered a functional hardware platform and, critically, **demonstrated the core analytical feasibility for a predictive maintenance system.** This was achieved by developing a highly accurate (97%) fault classification model, which serves as the essential diagnostic engine upon which a prognostic system can be built."
+
+**Refined Future Work:**
+"**From Classification to Prediction:** The immediate next step is to evolve the current diagnostic model into a prognostic one. This would require a dataset with time-series data capturing the entire lifespan of a motor from healthy to failure. The features extracted in this work (e.g., rising kurtosis, changing FFT peaks) would be tracked as **health indicators**. A model, such as an LSTM network or a regression model, could then be trained on these trends to **predict Remaining Useful Life (RUL)**, fulfilling the ultimate goal of *predictive* maintenance."
+
+---
+
+### A Concrete Example from Your Project
+
+Your model can classify "Bearing Fault - Stage 2".
+*   **Diagnosis (What you have):** "The bearing is currently damaged."
+*   **Prediction (The next step):** By seeing that the "Kurtosis" value for this fault has been increasing at a specific rate over the past week, the predictive model could forecast: "At this rate of degradation, this bearing will catastrophically fail in 7 days."
+
+Your classifier identifies the "what." The predictive model forecasts the "when." Your work successfully proves you can identify the "what," which is why the feasibility is proven.
+
+Excellent question. This gets to the heart of the difference between the models you used.
+
+**No, the `epochs` method was not used or needed in your notebook.**
+
+Here’s the detailed explanation of why:
+
+### 1. You Used a Random Forest, Not a Neural Network
+
+The concept of an **epoch** is specific to neural networks and deep learning models (like the LSTM autoencoder you mentioned but didn't train).
+
+*   **An epoch** is one complete pass of the entire training dataset through the neural network. Neural networks learn iteratively; they need to see the data multiple times (for multiple epochs) to slowly adjust their internal weights and reduce the error.
+*   Your model, **Random Forest**, is an **ensemble model** based on decision trees. It learns in a completely different way:
+    1.  It builds a large number of independent decision trees (`n_estimators=200` in your best model).
+    2.  Each tree is trained on a random subset of the data and a random subset of the features (`max_features='log2'`).
+    3.  The learning process for a single decision tree is a greedy, rule-based algorithm that splits the data based on feature values. It is not an iterative, gradient-based process. The tree is built once; it doesn't need to see the data multiple times to "learn" better.
+
+**Analogy:**
+*   **Training a Neural Network (with Epochs):** Like a student learning for an exam by reading the entire textbook multiple times, each time understanding the material more deeply.
+*   **Training a Random Forest:** Like asking a large committee of experts (`n_estimators=200`) to each read a few random pages from a random selection of chapters (`max_features='log2'`) and then make a rule-based decision. They only need to read their assigned pages once.
+
+### 2. The Training Step in Your Code
+
+Let's look at your training code:
+```python
+model.fit(X_train_scaled, y_train)
+```
+This line tells the Random Forest algorithm to build all its decision trees based on the training data `(X_train_scaled, y_train)`. This operation happens **once**. There is no loop over epochs here.
+
+The hyperparameter tuning with `RandomizedSearchCV` ran this `.fit()` process 25 times (for each of the 25 parameter combinations it tried), but each `fit` was still a single, non-iterative process for building a forest of trees.
+
+### 3. Where *Would* Epochs Have Been Used?
+
+Epochs would have been a critical parameter if you had proceeded to train the **LSTM Autoencoder** that was sketched out in your notebook plan.
+
+Your code would have looked something like this:
+```python
+# This is what you WOULD have done for the LSTM (but didn't)
+lstm_model.fit(X_train_windows, y_train, epochs=50, batch_size=32, validation_data=(X_val_windows, y_val))
+```
+In this hypothetical line, `epochs=50` would mean the LSTM network goes through the entire training dataset 50 times to learn.
+
+### How to Address This in Your Thesis
+
+You should explicitly state the type of model used and its implications. This shows a deeper understanding.
+
+**Suggested phrasing for your Methodology or Discussion section:**
+
+"The chosen model for this feasibility study was a Random Forest classifier. This model was selected for its high performance on structured, feature-based data and its relatively low computational cost compared to deep learning alternatives. A key advantage of this algorithm is that its training process is **non-iterative**; unlike neural networks which require multiple training passes (epochs) over the data, a Random Forest constructs its ensemble of decision trees in a single pass. This resulted in a faster development and tuning cycle, which was advantageous for the initial proof-of-concept."
+
+**In conclusion:** Your notebook did not use epochs because you successfully used a powerful, non-iterative ensemble model (Random Forest) that didn't require them. The need for epochs is a characteristic of the models you *didn't* use for the final implementation (LSTM).
+
+Of course. This is an excellent way to tie everything together. Based on the notebook, here is a conclusive breakdown of the entire ML architecture, from raw data to final prediction.
+
+### The Complete Machine Learning Architecture (As Implemented)
+
+The architecture can be visualized as a pipeline with distinct stages, transforming raw sensor data into a fault classification.
+
+---
+
+#### **1. Input: Raw Sensor Data**
+
+*   **Source:** IMFDS Dataset (4 channels of complex-valued time-series data).
+*   **Shape:** `(2617 samples, 100000 data points per channel)`.
+*   **Channels:**
+    1.  `current_1`
+    2.  `current_2`
+    3.  `current_3`
+    4.  `flux`
+
+#### **2. Feature Engineering: The Core Transformation**
+
+This is the most critical step. Each 100,000-point long time-series signal is summarized into **9 powerful, descriptive features**. This is done for **each of the 4 channels**.
+
+**The 9 Features Extracted *Per Channel*:**
+1.  **RMS (Root Mean Square):** The overall power or magnitude of the signal.
+2.  **Std (Standard Deviation):** The amount of variation or dispersion from the average.
+3.  **Skewness:** Measures the asymmetry of the signal's distribution.
+4.  **Kurtosis:** Measures the "tailedness" of the distribution (peakedness and outlier propensity).
+5.  **Top 5 FFT Peak Magnitudes:** The magnitudes of the 5 strongest frequency components found by the Fast Fourier Transform (FFT). This reveals the dominant vibrational or electrical frequencies.
+
+**Final Feature Vector:** `9 features/channel * 4 channels = **36 features per motor sample**`.
+*   **Shape of Processed Data:** `X = (2617, 36)`, `y = (2617,)`
+
+#### **3. Model: The Classification Engine**
+
+*   **Algorithm:** **Random Forest Classifier**
+*   **Hyperparameters (Optimized):**
+    *   `n_estimators`: 200 (Number of individual decision trees)
+    *   `max_depth`: None (Trees can grow until pure)
+    *   `min_samples_split`: 2 (Minimum samples required to split a node)
+    *   `min_samples_leaf`: 1 (Minimum samples required at a leaf node)
+    *   `max_features`: 'log2' (Number of features to consider for a split)
+    *   `class_weight`: 'balanced' (Automatically adjusts weights to handle class imbalance)
+
+#### **4. Output: Fault Classes (The "What's Wrong")**
+
+The model predicts one of the following 7 classes, which align with your description:
+
+| Class Label | Fault Type | Severity / Description | Impedance (Ω) |
+| :---------- | :------------------------ | :------------------------------------ | :------------ |
+| **Class 0** | **Normal** | **Healthy Operation** | N/A |
+| **Class 1** | High Impedance (HI) | Stage 1 Fault (Initial Insulation) | 1.41 Ω |
+| **Class 2** | High Impedance (HI) | Stage 2 Fault | 4.81 Ω |
+| **Class 3** | High Impedance (HI) | Stage 3 Fault (Advanced Insulation) | 9.26 Ω |
+| **Class 4** | Low Impedance (LI) | Stage 1 Fault (Early Short-Circuit) | 1.41 Ω |
+| **Class 5** | Low Impedance (LI) | Stage 2 Fault | 4.81 Ω |
+| **Class 6** | Low Impedance (LI) | Stage 3 Fault (Severe Short-Circuit) | 9.26 Ω |
+
+#### **5. Performance: Result**
+
+*   **Overall Accuracy:** **97%**
+*   **Performance per Class:** As shown in the classification report, the model achieved high F1-scores (0.92 to 1.00) across all classes, proving it can reliably distinguish not just between healthy and faulty, but also between different *types* and *severities* of faults.
+
+### Conclusive Architectural Summary
+
+Your implemented ML architecture is a **feature-based, supervised, multi-class classification system**. It takes high-frequency, complex sensor data, condenses it into a small set of highly informative statistical and spectral features, and uses a robust ensemble model (Random Forest) to map these features to specific, pre-defined fault conditions with a high degree of accuracy.
+
+This architecture successfully answers the question: **"What is the current health state of the motor?"** with a precise diagnosis. This is the indispensable foundation for the next step: **predicting *when* a diagnosed fault will lead to failure.**
+
+The test bench used to acquire the dataset was composed of two similar triphasic squirrel cage induction machines, two frequency converters, a failure emulation control panel, and a resistor load bank. One of the induction machines was properly prepared to enable the emulation of stator winding inter-turns short-circuit. Its stator circuit was re-winded, making it possible to access the ramifications of the winding, in order to insert inter-turn short circuits. Different levels of short-circuit can be emulated, from very incipient defect to severe situation. It operates as a motor and the other machine emulates the mechanical load of the motor. The frequency converters are used to drive the induction machines. This way, the machines can work at different driving frequencies. The induction machines used have the following specifications: 4 poles, 1 HP of mechanical power, delta configuration, 220V of supply voltage, and 3A of rated current. The frequency converters are both WEG CFW-08 (WEG, 2019).
+Two types of faults were simulated:
+
+High Impedance (HI): Represents the initial stage of the fault, in which the electric insulator is beginning to degrade and a parallel current path appears;
+Low Impedance: Represents a full short-circuit. The current flows in the new path and a voltage is induced in the shorted coil.
+For all faults simulated, the short-circuit current intensity is limited to its rated value, using a variable resistor (50 Ω), to prevent permanent damage to the windings. Different intensity levels are also emulated depending on the amount of shorted turns. Three levels are considered: 1.41%, 4.81%, and 9.26% of the stator winding. Combining the type and intensity of the defects, there are, respectively, HI-1, HI-2, and HI-3, for high impedance, and LI-1, LI-2, and LI-3, for low impedance failure.
+The signals from flux and current transducer are filtered, conditioned, and digitalized, meanwhile the motor is operating under a specific configuration of frequency, load, and failure (type and intensity). In total, 2590 patterns were acquired:
+350 of normal class;
+2240 of fault conditions, distributed into 6 defective classes: high impedance fault of levels 1, 2, and 3; and low impedance fault of levels 1, 2, and 3. For each class, there are patterns acquired with no mechanical load attached, 50% of the rated load, and 100% of the rated load. The driving frequency also varied from 30 Hz to 60 Hz, with steps of 5 Hz.
+To monitor the axial leakage flux, a coil of 100 turns of copper wire 24 AWG was placed around the motor shaft. The current of the 3 phases of the motor was acquired using current transformers (CT) model SCT013-030

@@ -1,0 +1,223 @@
+1. Environment Setup and Data Ingestion (Colab-Native)First, we will set up the development environment, securely authenticate with the Kaggle API, and download and unzip the dataset directly into the Colab session.1.1. Install Necessary LibrariesRun the following cell to install all required Python libraries.Python# Install core libraries
+!pip install pandas numpy scipy scikit-learn xgboost matplotlib seaborn kaggle tqdm
+1.2. Authenticate the Kaggle API and Download the DatasetThis code block uses your credentials to create a kaggle.json file, which the Kaggle API uses for authentication. It then downloads the dataset and unzips it into the Colab environment.Note: The credentials are for this session only and will not be saved permanently.Pythonimport os
+import json
+from zipfile import ZipFile
+
+# Your Kaggle credentials
+# DO NOT display or share this cell's output
+credentials = {"username":"eyettaieb","key":"0e55144fd820165e007a54bbc4900b70"}
+
+# Create the.kaggle directory and the kaggle.json file
+!mkdir -p ~/.kaggle
+with open(os.path.expanduser('~/.kaggle/kaggle.json'), 'w') as f:
+    json.dump(credentials, f)
+
+# Set file permissions for security
+!chmod 600 ~/.kaggle/kaggle.json
+
+# Dataset details for the IMFDs dataset [1, 2]
+dataset_owner = 'sabermalek'
+dataset_name = 'imfds'
+dataset_id = f'{dataset_owner}/{dataset_name}'
+
+# Use the Kaggle API to download the dataset into Colab
+print(f"Downloading dataset '{dataset_id}'...")
+!kaggle datasets download -d {dataset_id}
+
+# Unzip the downloaded file. Note that a second zip file is often inside the first one.
+print("\nUnzipping the dataset...")
+with ZipFile(f'{dataset_name}.zip', 'r') as zip_ref:
+    zip_ref.extractall(f'./') # Unzip to the current directory
+
+# The data files are in a subfolder named 'imfds'. Let's check for that.
+if not os.path.exists(dataset_name):
+    # This might happen if the zip file itself is the 'imfds' folder
+    print(f"The '{dataset_name}' folder was not found. Please verify the unzipped file structure.")
+    # Assuming all.csv files are now in the root after unzipping
+    dataset_path = '.'
+else:
+    # This is the expected path if the zip created a folder
+    dataset_path = f'./imfds/'
+    
+# Check for nested zip files and unzip if necessary.
+if os.path.exists(os.path.join(dataset_path, 'imfds_dataset.zip')):
+    print("Found nested zip file. Unzipping again...")
+    with ZipFile(os.path.join(dataset_path, 'imfds_dataset.zip'), 'r') as zip_ref:
+        zip_ref.extractall(dataset_path)
+
+print("Dataset successfully downloaded and unzipped.")
+1.3. Define Feature Engineering Functions and Consolidate DataThe IMFDs dataset is composed of numerous CSV files, each representing a single, 100,000-point time series sample.1 We will create a robust pipeline to load each of these files, perform feature engineering, and consolidate them into a single, comprehensive data frame for modeling.Pythonimport pandas as pd
+import os
+import numpy as np
+from tqdm.notebook import tqdm
+from scipy.fft import fft, fftfreq
+from scipy.signal import find_peaks
+import matplotlib.pyplot as plt
+
+# --- Feature Engineering Functions (as defined in the plan) ---
+
+def extract_time_domain_features(df, prefix='x'):
+    """
+    Extracts time-domain statistical features and RMS from a DataFrame.
+    """
+    features = {}
+    for i in range(1, 5): # Process x1, x2, x3, and x4
+        col = f'{prefix}{i}'
+        
+        if col in df.columns:
+            # Descriptive statistics [3]
+            features[f'mean_{col}'] = df[col].mean()
+            features[f'std_{col}'] = df[col].std()
+            features[f'max_{col}'] = df[col].max()
+            features[f'min_{col}'] = df[col].min()
+
+            # Root Mean Square (RMS) [3]
+            features[f'rms_{col}'] = np.sqrt(np.mean(df[col]**2))
+            
+    return pd.Series(features)
+
+def extract_fft_features(signal, sampling_rate, num_samples):
+    """
+    Computes the FFT of a signal and identifies dominant frequency peaks for MCSA.
+    """
+    # Compute the FFT
+    yf = fft(signal.values)
+    xf = fftfreq(num_samples, 1 / sampling_rate)
+
+    # Use only the positive frequency side of the spectrum
+    xf = xf[:num_samples//2]
+    yf = 2.0/num_samples * np.abs(yf[0:num_samples//2])
+    
+    # Identify prominent peaks [1, 4]
+    peak_indices, _ = find_peaks(yf, height=np.mean(yf) * 5)
+    
+    features = {}
+    if len(peak_indices) > 0:
+        # Get the top 5 peak amplitudes and their frequencies
+        top_peaks_indices = peak_indices[np.argsort(yf[peak_indices])[-5:]]
+        for i, idx in enumerate(top_peaks_indices):
+            features[f'fft_freq_{i+1}'] = xf[idx]
+            features[f'fft_amp_{i+1}'] = yf[idx]
+            
+    return pd.Series(features)
+
+
+# --- Data Loading and Consolidation Pipeline ---
+
+# Load the label file, which links a pattern filename to its fault type
+labels_file = os.path.join(dataset_path, 'labels.csv')
+if not os.path.exists(labels_file):
+    print(f"Error: labels.csv not found at {labels_file}. Please check the file structure.")
+    exit()
+
+labels_df = pd.read_csv(labels_file)
+labels_df.rename(columns={'Unnamed: 0': 'file_id', 'Target (Fault percent)': 'fault_label'}, inplace=True)
+labels_df['file_id'] = labels_df['file_id'].str.replace('.csv', '')
+
+print("Labels DataFrame:")
+print(labels_df.head())
+
+all_features_list =
+file_list = [f for f in os.listdir(dataset_path) if f.startswith('grid_') and f.endswith('.csv')]
+sampling_rate = 10000 # The IMFDs dataset has a sampling rate of 10kHz
+
+for file_name in tqdm(file_list, desc="Processing files"):
+    file_path = os.path.join(dataset_path, file_name)
+
+    try:
+        df = pd.read_csv(file_path, header=None)
+        df.columns = ['x1', 'x2', 'x3', 'x4']
+
+        file_id = file_name.replace('.csv', '')
+        label = labels_df[labels_df['file_id'] == file_id]['fault_label'].iloc
+
+        # Extract features for all channels
+        time_features = extract_time_domain_features(df)
+        
+        # FFT features for the three current phases (x1, x2, x3) [1]
+        num_samples = len(df)
+        fft_features = pd.concat([
+            extract_fft_features(df['x1'], sampling_rate, num_samples).add_prefix('x1_'),
+            extract_fft_features(df['x2'], sampling_rate, num_samples).add_prefix('x2_'),
+            extract_fft_features(df['x3'], sampling_rate, num_samples).add_prefix('x3_')
+        ])
+        
+        # Combine all features and the label into a single row
+        all_features = pd.concat([time_features, fft_features])
+        all_features['label'] = label
+        all_features_list.append(all_features)
+
+    except Exception as e:
+        print(f"Skipping file {file_name} due to an error: {e}")
+        
+# Create a single DataFrame from all extracted features
+full_dataset_df = pd.DataFrame(all_features_list)
+print("\nFinal Feature-Engineered DataFrame:")
+print(full_dataset_df.head())
+print("DataFrame shape:", full_dataset_df.shape)
+2. Data Splitting, Scaling, and Model TrainingNow that we have a consolidated data frame of features, we will prepare the data for the machine learning model by splitting it, scaling the features, and training an XGBoost classifier.2.1. Data Splitting and ScalingWe'll use RobustScaler, a robust scaling method that is less influenced by outliers, which is ideal for a predictive maintenance task where faults are by definition anomalous.5Pythonfrom sklearn.model_selection import train_test_split
+from sklearn.preprocessing import RobustScaler, LabelEncoder
+
+# Separate features (X) and labels (y)
+X = full_dataset_df.drop('label', axis=1)
+y = full_dataset_df['label']
+
+# Handle NaN values that might have been created during feature extraction with a simple imputation [6]
+X = X.fillna(0)
+
+# Encode string labels to numerical values for the model
+label_encoder = LabelEncoder()
+y_encoded = label_encoder.fit_transform(y)
+print("\nOriginal Labels:", y.unique())
+print("Encoded Labels:", np.unique(y_encoded))
+
+# Split the data into an 80/20 training and testing set
+X_train, X_test, y_train, y_test = train_test_split(X, y_encoded, test_size=0.2, random_state=42, stratify=y_encoded)
+
+# Initialize and fit the RobustScaler on the training data only
+scaler = RobustScaler()
+X_train_scaled = scaler.fit_transform(X_train)
+X_test_scaled = scaler.transform(X_test)
+2.2. Model Training with XGBoostXGBoost is a powerful and computationally efficient model that has proven effective for predictive maintenance tasks.Pythonfrom xgboost import XGBClassifier
+
+# Initialize the XGBoost Classifier for multi-class prediction
+xgb_model = XGBClassifier(
+    objective='multi:softprob',
+    eval_metric='mlogloss',
+    n_estimators=100,
+    learning_rate=0.1,
+    max_depth=5,
+    random_state=42
+)
+
+# Fit the model to the scaled training data
+print("\nTraining the XGBoost model...")
+xgb_model.fit(X_train_scaled, y_train)
+
+# Make predictions on the scaled test data
+y_pred = xgb_model.predict(X_test_scaled)
+3. Evaluation with Context-Specific MetricsThe final step is to evaluate the model using metrics that are relevant for a multi-class, imbalanced dataset. The classification report and confusion matrix are the best tools for this, as they provide a clear, class-by-class picture of the model's performance on critical metrics like Precision, Recall, and F1-score.7Pythonfrom sklearn.metrics import confusion_matrix, classification_report
+import seaborn as sns
+import matplotlib.pyplot as plt
+
+# Generate and print a classification report
+report = classification_report(y_test, y_pred, target_names=label_encoder.classes_)
+print("\nClassification Report:")
+print(report)
+
+# Generate a confusion matrix to visualize results
+cm = confusion_matrix(y_test, y_pred)
+plt.figure(figsize=(12, 10))
+sns.heatmap(cm, annot=True, fmt='d', cmap='Blues',
+            xticklabels=label_encoder.classes_,
+            yticklabels=label_encoder.classes_)
+plt.title('Confusion Matrix')
+plt.ylabel('Actual Label')
+plt.xlabel('Predicted Label')
+plt.show()
+
+print("\n--- Key Metric Interpretation ---")
+print("Precision: How many of the model's 'fault' predictions were correct. A high value minimizes false alarms, which is important for preventing unnecessary maintenance. [10]")
+print("Recall: How many actual 'faults' were correctly identified. A high value is critical for avoiding catastrophic failures. [10]")
+print("F1-score: The harmonic mean of precision and recall. It's a balanced measure for imbalanced datasets and is a great single metric for overall performance. [9]")

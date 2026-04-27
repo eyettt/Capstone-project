@@ -1,0 +1,36 @@
+# in Cloud-Infrastructure/Docker-deploying-mosquitto/docker-compose.yml
+
+version: '3.8'
+
+services:
+  frontend:
+    # ...
+  
+  api-server:
+    build:
+      context: ../../Backend/Data-consumer
+    container_name: api-server
+    restart: unless-stopped
+    env_file: ./.env.production # ✅ Tells this service to use the production env file
+    depends_on:
+      # ...
+    networks:
+      - app-network
+
+  influxdb:
+    image: influxdb:latest
+    container_name: influxdb
+    ports:
+      - "8086:8086"
+    volumes:
+      - ./influxdb_data:/var/lib/influxdb2
+    env_file: ./.env.production # ✅ Tells this service to use the production env file
+    # The environment section below can be removed if all variables are in the env_file
+    environment:
+      - DOCKER_INFLUXDB_INIT_MODE=setup
+      - DOCKER_INFLUXDB_INIT_USERNAME=my-user
+      # ...
+      - DOCKER_INFLUXDB_INIT_ADMIN_TOKEN=${INFLUX_TOKEN}
+    # ...
+
+  # ... all other services
